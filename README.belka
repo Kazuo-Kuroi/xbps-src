@@ -36,3 +36,6 @@ What differs from Void's:
 Not done: cross-building, 32-bit packages, checks that need Python, and
 fetching over https (xbps-fetch has no TLS: put the file in
 hostdir/sources/NAME-VERSION, where its checksum is checked as ever).
+
+Void's GitHub workflows (.github/workflows) are removed: they build and
+tidy up for Void. Leave them out when merging from upstream.
