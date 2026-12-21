@@ -121,8 +121,8 @@ do_configure() {
 	export LDFLAGS="${LDFLAGS//-no-pie/}"
 
 	# Needs explicit -fPIC
-	export CFLAGS+=" -fPIC"
-	export CXXFLAGS+=" -fPIC"
+	export CFLAGS; CFLAGS+=" -fPIC"
+	export CXXFLAGS; CXXFLAGS+=" -fPIC"
 
 	_args+=" --prefix=/usr"
 	_args+=" --mandir=/usr/share/man"

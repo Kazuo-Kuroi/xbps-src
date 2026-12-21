@@ -1,6 +1,7 @@
 hostmakedepends+=" cargo"
 
-if ! [[ "$pkgname" =~ ^cargo-auditable(-bootstrap)?$ ]]; then
+_cre='^cargo-auditable(-bootstrap)?$'
+if ! [[ "$pkgname" =~ $_cre ]]; then
 	hostmakedepends+=" cargo-auditable"
 fi
 

@@ -1011,13 +1011,13 @@ case "$XBPS_TARGET" in
         read_pkg
         check_pkg_arch "$XBPS_CROSS_BUILD"
         for x in pkgname version revision; do
-            printf '%s: %s\n' "$x" "${!x}"
+            printf '%s: %s\n' "$x" "${(P)x}"
         done
         for x in bootstrap; do
-            [[ ${!x} ]] && printf '%s: %s\n' "$x" "${!x}"
+            [[ ${(P)x} ]] && printf '%s: %s\n' "$x" "${(P)x}"
         done
         for x in hostmakedepends makedepends; do
-            arr=(${!x})
+            arr=(${(P)x})
             if [[ ${#arr} -gt 0 ]]; then
                 printf '%s:\n' "$x"
                 printf ' %s\n' "${arr[@]}"
@@ -1056,7 +1056,7 @@ case "$XBPS_TARGET" in
         fi
         shift 1
         for f; do
-            echo "${!f}"
+            echo "${(P)f}"
         done
         ;;
     show-repo-updates)

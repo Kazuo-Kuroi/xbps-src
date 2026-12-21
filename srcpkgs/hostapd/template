@@ -23,7 +23,7 @@ do_configure() {
 	cp defconfig .config
 }
 do_build() {
-	export CFLAGS+=" $(pkg-config --cflags libnl-3.0)"
+	export CFLAGS; CFLAGS+=" $(pkg-config --cflags libnl-3.0)"
 	make ${makejobs}
 }
 do_install() {

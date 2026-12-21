@@ -42,14 +42,14 @@ do_build() {
 		wiringPi/libwiringPi.so
 
 	msg_normal "Building devLib ...\n"
-	export LIBS+=" -Wl,-L,../wiringPi -Wl,-l,wiringPi"
+	export LIBS; LIBS+=" -Wl,-L,../wiringPi -Wl,-l,wiringPi"
 	make ${makejobs} -C devLib all
 	ln -srv devLib/libwiringPiDev.so.${_sover} \
 		devLib/libwiringPiDev.so
 
 	msg_normal "Building gpio ...\n"
-	export LIBS+=" -lcrypt -lrt -lm"
-	export LIBS+=" -Wl,-L,../devLib -Wl,-l,wiringPiDev"
+	export LIBS; LIBS+=" -lcrypt -lrt -lm"
+	export LIBS; LIBS+=" -Wl,-L,../devLib -Wl,-l,wiringPiDev"
 	make ${makejobs} V=1 -C gpio all
 }
 

@@ -65,7 +65,7 @@ unset -v scons_use_destdir
 unset -v PYPREFIX LDSHARED PYTHON_CONFIG PYTHONPATH _PYTHON_SYSCONFIGDATA_NAME
 
 # unset all $build_option_ variables
-unset -v "${!build_option_@}"
+unset -v ${(k)parameters[(I)build_option_*]}
 
 # hooks/do-extract/00-distfiles
 unset -v skip_extraction

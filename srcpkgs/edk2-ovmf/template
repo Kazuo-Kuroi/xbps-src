@@ -136,34 +136,34 @@ do_install() {
 	vmkdir usr/share/AAVMF
 
 	for _arch in "${_archs[@]}"; do
-		vmkdir "usr/share/edk2/${_arch,,}"
+		vmkdir "usr/share/edk2/${(L)_arch}"
 
 		vinstall "Build/Shell/RELEASE_GCC/${_arch}/Shell_7C04A583-9E3E-4f1c-AD65-E05268D0B4D1.efi" 644 \
-			"usr/share/edk2/${_arch,,}" Shell.efi
+			"usr/share/edk2/${(L)_arch}" Shell.efi
 		vinstall "Build/Shell/RELEASE_GCC/${_arch}/Shell_EA4BB293-2D7F-4456-A681-1F22F42CD0BC.efi" 644 \
-			"usr/share/edk2/${_arch,,}" Shell_Full.efi
+			"usr/share/edk2/${(L)_arch}" Shell_Full.efi
 
 		case "$_arch" in
 		X64)
-			vinstall "Build/Ovmf${_arch}/RELEASE_GCC/FV/OVMF.fd" 644 "usr/share/edk2/${_arch,,}"
-			vinstall "Build/Ovmf${_arch}/RELEASE_GCC/FV/OVMF_CODE.fd" 644 "usr/share/edk2/${_arch,,}"
-			vinstall "Build/Ovmf${_arch}/RELEASE_GCC/FV/OVMF_VARS.fd" 644 "usr/share/edk2/${_arch,,}"
+			vinstall "Build/Ovmf${_arch}/RELEASE_GCC/FV/OVMF.fd" 644 "usr/share/edk2/${(L)_arch}"
+			vinstall "Build/Ovmf${_arch}/RELEASE_GCC/FV/OVMF_CODE.fd" 644 "usr/share/edk2/${(L)_arch}"
+			vinstall "Build/Ovmf${_arch}/RELEASE_GCC/FV/OVMF_VARS.fd" 644 "usr/share/edk2/${(L)_arch}"
 
-			vinstall "Build/Ovmf${_arch}-4mb/RELEASE_GCC/FV/OVMF.fd" 644 "usr/share/edk2/${_arch,,}" OVMF.4m.fd
-			vinstall "Build/Ovmf${_arch}-4mb/RELEASE_GCC/FV/OVMF_CODE.fd" 644 "usr/share/edk2/${_arch,,}" OVMF_CODE.4m.fd
-			vinstall "Build/Ovmf${_arch}-4mb/RELEASE_GCC/FV/OVMF_VARS.fd" 644 "usr/share/edk2/${_arch,,}" OVMF_VARS.4m.fd
+			vinstall "Build/Ovmf${_arch}-4mb/RELEASE_GCC/FV/OVMF.fd" 644 "usr/share/edk2/${(L)_arch}" OVMF.4m.fd
+			vinstall "Build/Ovmf${_arch}-4mb/RELEASE_GCC/FV/OVMF_CODE.fd" 644 "usr/share/edk2/${(L)_arch}" OVMF_CODE.4m.fd
+			vinstall "Build/Ovmf${_arch}-4mb/RELEASE_GCC/FV/OVMF_VARS.fd" 644 "usr/share/edk2/${(L)_arch}" OVMF_VARS.4m.fd
 
-			vinstall "Build/Ovmf3264-secure/RELEASE_GCC/FV/OVMF_CODE.fd" 644 "usr/share/edk2/${_arch,,}" OVMF_CODE.secure.fd
-			vinstall "Build/Ovmf3264-secure-4mb/RELEASE_GCC/FV/OVMF_CODE.fd" 644 "usr/share/edk2/${_arch,,}" OVMF_CODE.secure.4m.fd
+			vinstall "Build/Ovmf3264-secure/RELEASE_GCC/FV/OVMF_CODE.fd" 644 "usr/share/edk2/${(L)_arch}" OVMF_CODE.secure.fd
+			vinstall "Build/Ovmf3264-secure-4mb/RELEASE_GCC/FV/OVMF_CODE.fd" 644 "usr/share/edk2/${(L)_arch}" OVMF_CODE.secure.4m.fd
 
-			vinstall "Build/MicrovmX64/RELEASE_GCC/FV/MICROVM.fd" 644 "usr/share/edk2/${_arch,,}" MICROVM.fd
-			vinstall "Build/MicrovmX64-4mb/RELEASE_GCC/FV/MICROVM.fd" 644 "usr/share/edk2/${_arch,,}" MICROVM.4m.fd
+			vinstall "Build/MicrovmX64/RELEASE_GCC/FV/MICROVM.fd" 644 "usr/share/edk2/${(L)_arch}" MICROVM.fd
+			vinstall "Build/MicrovmX64-4mb/RELEASE_GCC/FV/MICROVM.fd" 644 "usr/share/edk2/${(L)_arch}" MICROVM.4m.fd
 
 			vcopy "${FILESDIR}/*x86_64*.json" usr/share/qemu/firmware
 			vcopy "${FILESDIR}/*microvm*.json" usr/share/qemu/firmware
 		;;
 		AARCH64)
-			vcopy "Build/ArmVirtQemu-AArch64/RELEASE_GCC/FV/*.fd" "usr/share/edk2/${_arch,,}"
+			vcopy "Build/ArmVirtQemu-AArch64/RELEASE_GCC/FV/*.fd" "usr/share/edk2/${(L)_arch}"
 
 			# libvirt hardcodes this
 			ln -s ../edk2/aarch64/QEMU_CODE.fd "${DESTDIR}/usr/share/AAVMF/AAVMF_CODE.fd"
@@ -185,7 +185,7 @@ edk2-shell_package() {
 	short_desc="EFI Development Kit II - Shell"
 	pkg_install() {
 		for _arch in "${_archs[@]}"; do
-			vmove "usr/share/edk2/${_arch,,}/Shell*.efi"
+			vmove "usr/share/edk2/${(L)_arch}/Shell*.efi"
 		done
 		vlicense License.txt
 	}

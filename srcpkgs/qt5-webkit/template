@@ -59,7 +59,7 @@ pre_configure() {
 	if [ "$XBPS_WORDSIZE" = "32" ] || [ "$XBPS_TARGET_MACHINE" = "aarch64" ]; then
 		export CFLAGS="${CFLAGS/-g/-g1}"
 		export CXXFLAGS="${CXXFLAGS/-g/-g1}"
-		export LDFLAGS+=" -Wl,--no-keep-memory"
+		export LDFLAGS; LDFLAGS+=" -Wl,--no-keep-memory"
 	fi
 
 	# the above is not enough for 32-bit ppc and debug

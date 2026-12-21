@@ -17,8 +17,8 @@ pre_configure() {
 	export CC=clang
 	export CXX=clang++
 	if [ "$CROSS_BUILD" ] ; then
-		export CFLAGS+=" --target=${XBPS_CROSS_TRIPLET}"
-		export CXXFLAGS+=" --target=${XBPS_CROSS_TRIPLET}"
+		export CFLAGS; CFLAGS+=" --target=${XBPS_CROSS_TRIPLET}"
+		export CXXFLAGS; CXXFLAGS+=" --target=${XBPS_CROSS_TRIPLET}"
 	fi
 }
 

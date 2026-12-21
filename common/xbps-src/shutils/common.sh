@@ -236,7 +236,7 @@ set_build_options() {
         pkgopts="$(
             . $XBPS_CONFIG_FILE 2>/dev/null
             var="XBPS_PKG_OPTIONS_${XBPS_CURRENT_PKG//[^A-Za-z0-9_]/_}"
-            echo ${!var:-${XBPS_PKG_OPTIONS}}
+            echo ${${(P)var}:-${XBPS_PKG_OPTIONS}}
         )"
         unset XBPS_CURRENT_PKG
 
@@ -317,8 +317,9 @@ run_pkg_hooks() {
 
 unset_package_funcs() {
     local f
+    local LC_ALL=C
 
-    for f in $(typeset -F); do
+    for f in ${(ko)functions[@]}; do
         case "$f" in
             *_package)
                 unset -f "$f"
@@ -387,8 +388,9 @@ get_no_atomic8() {
 
 get_subpkgs() {
     local f
+    local LC_ALL=C
 
-    for f in $(typeset -F); do
+    for f in ${(ko)functions[@]}; do
         case "$f" in
             *_package)
                 echo "${f%_package}"
@@ -405,7 +407,7 @@ setup_env() {
 
         for f in XBPS_TARGET_MACHINE XBPS_CROSS_TRIPLET XBPS_CROSS_CFLAGS \
             XBPS_CROSS_CXXFLAGS XBPS_CROSS_FFLAGS XBPS_TARGET_QEMU_MACHINE; do
-            if [ -z "${!f}" ]; then
+            if [ -z "${(P)f}" ]; then
                 msg_error "xbps-src: ${f} is not defined!\n"
                 exit 1
             fi

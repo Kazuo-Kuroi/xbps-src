@@ -215,7 +215,7 @@ do_build() {
 
 	# work around large debug symbols on 32-bit hosts
 	if [ "$XBPS_WORDSIZE" = "32" ]; then
-		export LDFLAGS+=" -Wl,--no-keep-memory"
+		export LDFLAGS; LDFLAGS+=" -Wl,--no-keep-memory"
 	fi
 
 	if [ "$SOURCE_DATE_EPOCH" ]; then

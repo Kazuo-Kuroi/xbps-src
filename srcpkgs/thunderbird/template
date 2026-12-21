@@ -117,7 +117,7 @@ do_build() {
 	esac
 
 	if [ "$XBPS_TARGET_NO_ATOMIC8" ]; then
-		export LDFLAGS+=" -latomic"
+		export LDFLAGS; LDFLAGS+=" -latomic"
 	fi
 
 	if [ "$CROSS_BUILD" ]; then
@@ -157,8 +157,8 @@ do_build() {
 
 	case "$XBPS_TARGET_MACHINE" in
 	armv7*)
-		export CFLAGS+=" -mfpu=neon -Wno-psabi"
-		export CXXFLAGS+=" -mfpu=neon -Wno-psabi"
+		export CFLAGS; CFLAGS+=" -mfpu=neon -Wno-psabi"
+		export CXXFLAGS; CXXFLAGS+=" -mfpu=neon -Wno-psabi"
 		;;
 	esac
 
@@ -166,7 +166,7 @@ do_build() {
 	if [ "$XBPS_WORDSIZE" = "32" ]; then
 		echo "ac_add_options --disable-debug-symbols" >>.mozconfig
 		echo "ac_add_options --disable-debug" >>.mozconfig
-		export LDFLAGS+=" -Wl,--no-keep-memory"
+		export LDFLAGS; LDFLAGS+=" -Wl,--no-keep-memory"
 	fi
 
 	# FIXME: incompatible with rust 1.48 in this release
@@ -176,7 +176,7 @@ do_build() {
 	#esac
 	echo "ac_add_options --disable-rust-simd" >>.mozconfig
 
-	export LDFLAGS+=" -Wl,-rpath=/usr/lib/thunderbird"
+	export LDFLAGS; LDFLAGS+=" -Wl,-rpath=/usr/lib/thunderbird"
 
 	if [ "$SOURCE_DATE_EPOCH" ]; then
 		export MOZ_BUILD_DATE=$(date --date "@$SOURCE_DATE_EPOCH" "+%Y%m%d%H%M%S")

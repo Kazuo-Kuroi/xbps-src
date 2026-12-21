@@ -26,7 +26,7 @@ provides="zfs-${version}_${revision}"
 replaces="spl<=0.7.13_1 zfs-lts>=0" # Because SPL was merged into zfs in 0.8.0
 
 pre_configure() {
-	export CFLAGS+=" -I${XBPS_CROSS_BASE}/usr/include/tirpc/"
+	export CFLAGS; CFLAGS+=" -I${XBPS_CROSS_BASE}/usr/include/tirpc/"
 	autoreconf -fi
 }
 

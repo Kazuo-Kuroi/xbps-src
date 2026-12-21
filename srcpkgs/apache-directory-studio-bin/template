@@ -25,15 +25,15 @@ post_extract() {
 }
 
 post_patch() {
-	vsed -i -e "s/apachedirectorystudio/&bin/; /Exec/a Icon=${_pkgname,,}" \
-		package/usr/share/applications/${_pkgname,,}.desktop
+	vsed -i -e "s/apachedirectorystudio/&bin/; /Exec/a Icon=${(L)_pkgname}" \
+		package/usr/share/applications/${(L)_pkgname}.desktop
 }
 
 do_install() {
 	vmkdir opt/${_pkgname}
 	vcopy * opt/${_pkgname}
-	vinstall package/usr/share/applications/${_pkgname,,}.desktop 644 usr/share/applications
-	vinstall package/usr/share/pixmaps/${_pkgname,,}.xpm 644 usr/share/pixmaps
+	vinstall package/usr/share/applications/${(L)_pkgname}.desktop 644 usr/share/applications
+	vinstall package/usr/share/pixmaps/${(L)_pkgname}.xpm 644 usr/share/pixmaps
 	vmkdir usr/bin
 	ln -sf /opt/${_pkgname}/${_pkgname} ${DESTDIR}/usr/bin/${_pkgname}
 	ln -sf /opt/${_pkgname}/${_pkgname} ${DESTDIR}/usr/bin/${pkgname//-/}

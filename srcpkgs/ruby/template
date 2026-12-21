@@ -63,7 +63,7 @@ pre_configure() {
 		ppc64le*) ;;
 		ppc*)
 			# Random segfaults otherwise
-			export CFLAGS+=" -Os"
+			export CFLAGS; CFLAGS+=" -Os"
 			;;
 	esac
 }

@@ -26,12 +26,12 @@ show_pkg() {
     IFS=','
     for var in $1; do
         IFS=$OIFS
-        if [ ${var} != ${var/'*'} ]
+        if [ ${var} != ${var/\*} ]
         then
-            var="${var/'*'}"
-            show_pkg_var "$var" "${!var//$'\n'/' '}"
+            var="${var/\*}"
+            show_pkg_var "$var" "${${(P)var}//$'\n'/' '}"
         else
-            show_pkg_var "$var" "${!var}" 1
+            show_pkg_var "$var" "${(P)var}" 1
         fi
     done
     IFS="$OIFS"
@@ -145,7 +145,7 @@ show_pkg_build_options() {
     for f in ${PKG_BUILD_OPTIONS}; do
         local opt="${f#\~}"
         local descref="desc_option_${opt}"
-        local desc="${!descref-Enable support for $opt}"
+        local desc="${${(P)descref}-Enable support for $opt}"
         if [[ ${f:0:1} == '~' ]]; then
             echo "   $opt: $desc (OFF)"
         else

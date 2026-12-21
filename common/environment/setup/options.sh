@@ -2,7 +2,7 @@
 
 vopt_if() {
     local name="build_option_$1" t="$2" f="$3"
-    if [ ${!name} ]; then
+    if [ ${(P)name} ]; then
         echo -n "$t"
     else
         echo -n "$f"
@@ -24,7 +24,7 @@ vopt_enable() {
 
 vopt_conflict() {
     local opt1="$1" opt2="$2" n1="build_option_$1" n2="build_option_$2"
-    if [ "${!n1}" -a "${!n2}" ]; then
+    if [ "${(P)n1}" -a "${(P)n2}" ]; then
         msg_error "options '${opt1}' and '${opt2}' conflict\n"
     fi
 }

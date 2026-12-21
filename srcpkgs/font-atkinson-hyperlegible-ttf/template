@@ -22,7 +22,7 @@ provides="font:sans-serif-0_1 font:monospace-0_1"
 do_install() {
 	for fmt in ttf otf woff2; do
 		while read -r f; do
-			vinstall "$f" 0644 usr/share/fonts/${fmt^^}/atkinson-hyperlegible
+			vinstall "$f" 0644 usr/share/fonts/${(U)fmt}/atkinson-hyperlegible
 		done < <(find . -name "*.${fmt}")
 	done
 }

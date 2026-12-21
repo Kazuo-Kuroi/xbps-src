@@ -8,7 +8,7 @@ if [ "$CROSS_BUILD" ]; then
 	# Define equivalent of TOML config in environment
 	# [target.${RUST_TARGET}]
 	# linker = ${CC}
-	_XBPS_CROSS_RUST_TARGET_ENV="${XBPS_CROSS_RUST_TARGET^^}"
+	_XBPS_CROSS_RUST_TARGET_ENV="${(U)XBPS_CROSS_RUST_TARGET}"
 	_XBPS_CROSS_RUST_TARGET_ENV="${_XBPS_CROSS_RUST_TARGET_ENV//-/_}"
 	export CARGO_TARGET_${_XBPS_CROSS_RUST_TARGET_ENV}_LINKER="$CC"
 	unset _XBPS_CROSS_RUST_TARGET_ENV
@@ -25,7 +25,7 @@ if [ "$CROSS_BUILD" ]; then
 	export HOST_CFLAGS="-O2"
 
 	# Crates that use bindgen via build.rs are not cross-aware unless these are set
-	export BINDGEN_EXTRA_CLANG_ARGS+=" --sysroot=${XBPS_CROSS_BASE} -I${XBPS_CROSS_BASE}/usr/include"
+	export BINDGEN_EXTRA_CLANG_ARGS; BINDGEN_EXTRA_CLANG_ARGS+=" --sysroot=${XBPS_CROSS_BASE} -I${XBPS_CROSS_BASE}/usr/include"
 else
 	unset CARGO_BUILD_TARGET
 fi
@@ -54,7 +54,7 @@ export SODIUM_USE_PKG_CONFIG=1
 # openssl-sys
 export OPENSSL_NO_VENDOR=1
 if [ "$CROSS_BUILD" ]; then
-	_RUST_BUILD_ENV="${RUST_BUILD^^}"
+	_RUST_BUILD_ENV="${(U)RUST_BUILD}"
 	_RUST_BUILD_ENV="${_RUST_BUILD_ENV//-/_}"
 	export ${_RUST_BUILD_ENV}_OPENSSL_DIR="/usr"
 fi

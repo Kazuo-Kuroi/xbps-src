@@ -14,7 +14,7 @@ configure_args="-Dgnuinstall=ON -Druntime_cxxmodules=OFF
  -DGTEST_LIBRARIES=/usr/lib -DGTEST_MAIN_LIBRARIES=/usr/lib
  -DGMOCK_INCLUDE_DIRS=/usr/include/gmock/
  -DGMOCK_LIBRARIES=/usr/lib -DGMOCK_MAIN_LIBRARIES=/usr/lib
- -DCMAKE_INSTALL_PYTHONDIR=${py3_sitelib/'usr/'}"
+ -DCMAKE_INSTALL_PYTHONDIR=${py3_sitelib/usr\/}"
 hostmakedepends="gcc-fortran"
 makedepends="libX11-devel libXpm-devel libXft-devel libXext-devel
  openssl-devel libpng-devel readline-devel tbb-devel liblz4-devel

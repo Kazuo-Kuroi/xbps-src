@@ -68,7 +68,7 @@ do_configure() {
 	# Necessary for LTO + Rust crate "ring", see
 	# https://gitlab.archlinux.org/archlinux/packaging/packages/pacman/-/issues/20
 	# https://github.com/briansmith/ring/issues/1444
-	export CFLAGS+=' -ffat-lto-objects'
+	export CFLAGS; CFLAGS+=' -ffat-lto-objects'
 
 	# Use local binaries instead of downloading them
 	export PYTHON_BINARY=/usr/bin/python3

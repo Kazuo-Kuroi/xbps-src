@@ -185,13 +185,13 @@ do_configure() {
 	fi
 
 	LDFLAGS+=" -Wl,-z,stack-size=2097152 -pthread"
-	export HOSTLDFLAGS+=" -pthread"
+	export HOSTLDFLAGS; HOSTLDFLAGS+=" -pthread"
 
 	if [ "$XBPS_TARGET_LIBC" = "musl" ]; then
-		export HOSTCFLAGS+=" -D_GNU_SOURCE"
-		export CFLAGS+=" -DNO_POSIX_2008_LOCALE -D_GNU_SOURCE"
+		export HOSTCFLAGS; HOSTCFLAGS+=" -D_GNU_SOURCE"
+		export CFLAGS; CFLAGS+=" -DNO_POSIX_2008_LOCALE -D_GNU_SOURCE"
 	else
-		export CFLAGS+=" -D_FILE_OFFSET_BITS=64 -DLARGE_FILE_SUPPORT64"
+		export CFLAGS; CFLAGS+=" -D_FILE_OFFSET_BITS=64 -DLARGE_FILE_SUPPORT64"
 	fi
 
 	export LD="$CC"

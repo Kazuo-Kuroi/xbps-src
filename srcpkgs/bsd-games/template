@@ -42,7 +42,7 @@ if [ "$CROSS_BUILD" ]; then
 		hack/makedefs"
 	for _file in $_native_target; do
 		_var=${_file//\//_}
-		make_build_args+=" ${_var^^}=native/$_file"
+		make_build_args+=" ${(U)_var}=native/$_file"
 	done
 	_native_target+=" phantasia/setup"
 	make_build_args+=" PHANTASIA_SETUP=../native/phantasia/setup"

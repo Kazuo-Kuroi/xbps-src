@@ -53,7 +53,7 @@ post_extract() {
 
 do_build() {
 	printf '"%s.void.%s"\n' "$version" "$revision" >version.lisp-expr
-	export CFLAGS+=" -D_GNU_SOURCE -fPIE -fno-omit-frame-pointer -DSBCL_HOME=/usr/lib/sbcl"
+	export CFLAGS; CFLAGS+=" -D_GNU_SOURCE -fPIE -fno-omit-frame-pointer -DSBCL_HOME=/usr/lib/sbcl"
 	export LINKFLAGS="$LDFLAGS"
 	bash make.sh "$_bootstrap_lisp" --with-sb-core-compression --prefix=/usr
 	make -C ./doc/manual info

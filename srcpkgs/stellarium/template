@@ -17,4 +17,4 @@ distfiles="https://github.com/Stellarium/stellarium/archive/refs/tags/v${version
 checksum=979716e89df588eb0a7df33c414c22c0d3c0ead0a455bdfe87ae827cafd8e254
 replaces="stellarium-data>=0"
 
-export CFLAGS+=" -I/usr/include/QXlsx "
+export CFLAGS; CFLAGS+=" -I/usr/include/QXlsx "

@@ -28,7 +28,7 @@ pre_configure() {
 	local cargs="$(echo $configure_args | tr '\n' ' ')"
 
 	# set real configure_args
-	export configure_args+="${_args}"
+	export configure_args; configure_args+="${_args}"
 }
 post_install() {
 	mv ${DESTDIR}/etc/dhclient.conf.example ${DESTDIR}/etc/dhclient.conf

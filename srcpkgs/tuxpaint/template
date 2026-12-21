@@ -21,7 +21,7 @@ CFLAGS="-D_GNU_SOURCE -D_POSIX_PRIORITY_SCHEDULING"
 
 pre_build() {
 	# Add freetype2 and pango include paths
-	export CFLAGS+=" $(pkg-config --cflags freetype2 pango)"
+	export CFLAGS; CFLAGS+=" $(pkg-config --cflags freetype2 pango)"
 }
 
 post_install() {

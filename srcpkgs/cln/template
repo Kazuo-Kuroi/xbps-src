@@ -35,7 +35,7 @@ pre_configure() {
 			-e "s;@LBITS@;$LBITS;g" \
 			-e "s;@LBYTES@;$LBYTES;g" \
 			-e "s;@ENDIAN@;$ENDIAN;g" \
-			-e "s;@endian@;${ENDIAN,,};g" \
+			-e "s;@endian@;${(L)ENDIAN};g" \
 		> ${INTPARAM_H}
 
 		# No substitutions in floatparam.h

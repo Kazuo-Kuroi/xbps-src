@@ -144,7 +144,7 @@ pre_configure() {
 	export CXXFLAGS="${CXXFLAGS/-g/-g1}"
 
 	if [ "$XBPS_WORDSIZE" = "32" ]; then
-		export LDFLAGS+=" -Wl,--no-keep-memory"
+		export LDFLAGS; LDFLAGS+=" -Wl,--no-keep-memory"
 	fi
 
 	# the above is not enough for 32-bit ppc and debug

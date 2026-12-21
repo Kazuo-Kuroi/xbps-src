@@ -17,7 +17,7 @@ broken="unable to fetch source"
 
 if [ "$XBPS_TARGET_LIBC" = "musl" ]; then
 	makedepends+=" musl-fts-devel"
-	export LIBS+=" -lfts"
+	export LIBS; LIBS+=" -lfts"
 fi
 
 post_install() {
