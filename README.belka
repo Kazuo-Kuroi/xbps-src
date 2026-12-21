@@ -1,0 +1,38 @@
+void-packages for Belka
+=======================
+
+This is Void Linux's package collection and its builder, xbps-src, with
+the changes that let it build packages on Belka. The branch is "belka";
+upstream is merged into it. Every template is kept, but one is ready for
+Belka only once its paths have been changed (below). lowdown is the first.
+
+Using it, as a user in the group "build":
+
+	./xbps-src pkg lowdown
+	xbps-install -R ../void-packages-build/hostdir/binpkgs lowdown	(as root)
+
+What differs from Void's:
+
+- zsh runs xbps-src, its steps and the templates, where Void has bash.
+  common/xbps-src/bash.zsh sets zsh's options and gives it the bash
+  builtins it lacks; each script of xbps-src's reads it first.
+- The build root holds no base system. chroot-style/belka.sh, which comes
+  with Belka, shows Belka's own /usr and /sbin in it, read-only. What the
+  base has is not built or installed: a dependency on a part of it (world,
+  compiler, ...) or on something a part provides (make, pkg-config, ...)
+  is met. See xbps.7, "The base system".
+- The build directories are beside the tree, in void-packages-build, as a
+  build root cannot show the directory it is itself in.
+- Packages install under /opt, /etc/opt and /var/opt, and nowhere else:
+  the last check before a package is made refuses any other file. The
+  helpers (vbin, vman, ...) and the build styles configure, gnu-configure,
+  gnu-makefile, cmake and meson do this; the other build styles are still
+  as in Void. To port a template, change the usr/ in its own paths to
+  opt/, and see that LDFLAGS reaches its links.
+- ld strips programs and shared libraries (-Wl,-s). strip(1) damages them,
+  so it is used on archives alone, and there are no -dbg packages.
+- git is not needed. Without it, files have the time of the template.
+
+Not done: cross-building, 32-bit packages, checks that need Python, and
+fetching over https (xbps-fetch has no TLS: put the file in
+hostdir/sources/NAME-VERSION, where its checksum is checked as ever).
