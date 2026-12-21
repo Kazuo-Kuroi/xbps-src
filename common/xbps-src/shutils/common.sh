@@ -709,7 +709,8 @@ setup_pkg() {
         export STRIP="strip"
         export OBJDUMP="objdump"
         export OBJCOPY="objcopy"
-        export NM="nm"
+        # Belka's nm is System V's: -p is BSD's format, which scripts read.
+        export NM="nm -p"
         export READELF="readelf"
         export PKG_CONFIG="pkg-config"
         export RUST_TARGET="$XBPS_RUST_TARGET"

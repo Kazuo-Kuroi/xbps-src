@@ -3,13 +3,16 @@ void-packages for Belka
 
 This is Void Linux's package collection and its builder, xbps-src, with
 the changes that let it build packages on Belka. The branch is "belka";
-upstream is merged into it. Every template is kept, but one is ready for
-Belka only once its paths have been changed (below). lowdown is the first.
+upstream is merged into it. Every template is kept, but only those named
+in belka-ports.list are ready for Belka.
 
 Using it, as a user in the group "build":
 
-	./xbps-src pkg lowdown
-	xbps-install -R ../void-packages-build/hostdir/binpkgs lowdown	(as root)
+	./belka-ports lua54		(or no name, for every port)
+	xbps-install -R ../void-packages-build/hostdir/binpkgs lua54	(as root)
+
+"./belka-ports -k KEY" also signs the packages and the repository, with a
+secret key made by signify -G. ./xbps-src itself is as in Void.
 
 What differs from Void's:
 
@@ -28,9 +31,22 @@ What differs from Void's:
   helpers (vbin, vman, ...) and the build styles configure, gnu-configure,
   gnu-makefile, cmake and meson do this; the other build styles are still
   as in Void. To port a template, change the usr/ in its own paths to
-  opt/, and see that LDFLAGS reaches its links.
+  opt/, see that LDFLAGS reaches its links, and add it to
+  belka-ports.list.
 - ld strips programs and shared libraries (-Wl,-s). strip(1) damages them,
   so it is used on archives alone, and there are no -dbg packages.
+- config.sub knows Belka, and a hook tells each configure script's libtool
+  that it is like Solaris, whose linker it has. Without that libtool makes
+  no shared libraries.
+- curses is the base's, NetBSD's: -lcurses, with -lterminfo for terminfo
+  and termcap. readline is libedit, <editline/readline.h> and -ledit.
+- cc links a shared library only if every symbol it uses is defined. One
+  that takes some from the program loading it, as a module for Lua or
+  Perl does, is linked with LD_OPTIONS="-z nodefs" in the environment
+  (-Wl,-z,nodefs comes too late: ld takes the first setting, and cc's is
+  -z defs).
+- sed(1) and grep(1) are BSD's: options come before the first operand,
+  and "\|" is not an alternation in a basic expression (use -E).
 - git is not needed. Without it, files have the time of the template.
 
 Not done: cross-building, 32-bit packages, checks that need Python, and

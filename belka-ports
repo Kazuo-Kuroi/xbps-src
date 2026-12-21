@@ -1,0 +1,49 @@
+#!/bin/sh
+# belka-ports [-k SECRET-KEY] [PORT...]
+#
+# Build the ports named, or all of belka-ports.list, on Belka and as an
+# ordinary user (one in the group "build"). What is built already is not
+# built again. The packages are in ../void-packages-build/hostdir/binpkgs,
+# a repository, which -k signs: SECRET-KEY is signify(1)'s, and whoever
+# is to install from there needs its public half in
+# /usr/share/xbps.d/keys. Ends with a status of 1 if any port failed.
+usage()
+{
+	echo "usage: ./belka-ports [-k secret-key] [port ...]" >&2
+	exit 2
+}
+
+key=
+while getopts k: opt; do
+	case $opt in
+	k)	key=$OPTARG ;;
+	*)	usage ;;
+	esac
+done
+shift $((OPTIND - 1))
+if [ -n "$key" ]; then
+	[ -r "$key" ] || { echo "belka-ports: cannot read $key" >&2; exit 2; }
+	case $key in /*) ;; *) key=$PWD/$key ;; esac
+fi
+
+cd "$(dirname "$0")" || exit 2
+repo=$(cd .. && pwd)/void-packages-build/hostdir/binpkgs
+[ $# -gt 0 ] || set -- $(sed -e 's/#.*//' belka-ports.list)
+
+built= failed=
+for port; do
+	if ./xbps-src -E pkg "$port"; then
+		built="$built $port"
+	else
+		failed="$failed $port"
+	fi
+done
+
+if [ -n "$key" ] && [ -n "$built" ]; then
+	xbps-rindex --sign-pkg --privkey "$key" "$repo"/*.xbps &&
+	    xbps-rindex --sign --privkey "$key" --signedby Belka "$repo" ||
+	    failed="$failed (signing)"
+fi
+
+echo "belka-ports: built:${built:- none}"
+[ -z "$failed" ] || { echo "belka-ports: failed:$failed"; exit 1; }

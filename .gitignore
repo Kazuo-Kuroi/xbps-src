@@ -24,3 +24,5 @@ etc/virtual
 etc/xbps.d/custom
 etc/repo-keys
 !/README.belka
+!/belka-ports
+!/belka-ports.list

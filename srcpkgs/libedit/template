@@ -5,8 +5,8 @@ revision=1
 build_style=gnu-configure
 # only check if man support nroff format
 # all of our man supports nroff
-configure_args="ac_cv_path_NROFF=/bin/true"
-makedepends="ncurses-devel"
+configure_args="ac_cv_path_NROFF=/bin/true
+ ac_cv_lib_ncurses_tgetent=no ac_cv_lib_curses_tgetent=yes LIBS=-lterminfo"
 short_desc="Port of the NetBSD Command Line Editor Library"
 maintainer="Orphaned <orphan@voidlinux.org>"
 license="BSD-3-Clause"
@@ -22,10 +22,10 @@ libedit-devel_package() {
 	depends="${makedepends} ${sourcepkg}>=${version}_${revision}"
 	short_desc+=" - development files"
 	pkg_install() {
-		vmove usr/include
-		vmove usr/lib/pkgconfig
-		vmove "usr/lib/*.a"
-		vmove "usr/lib/*.so"
-		vmove usr/share/man/man3
+		vmove opt/include
+		vmove opt/lib/pkgconfig
+		vmove "opt/lib/*.a"
+		vmove "opt/lib/*.so"
+		vmove opt/share/man/man3
 	}
 }

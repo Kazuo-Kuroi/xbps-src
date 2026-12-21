@@ -51,7 +51,7 @@ vsed() {
 		olddigest="${olddigest%% *}"
 
 		for rx in "${regexes[@]}"; do
-			sed -i "$f" -e "$rx" || {
+			sed -i -e "$rx" "$f" || {
 				msg_red "$pkgver: vsed: sed call failed with regex \"$rx\" on file \"$f\"\n"
 				return 1
 			}

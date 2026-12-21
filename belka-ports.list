@@ -1,0 +1,9 @@
+# The packages of Belka's repository: templates ported to Belka, one to a
+# line. xbps-src builds what each needs first, so the order is free.
+bzip2
+expat
+libedit
+lowdown
+lua54
+pcre2
+zlib

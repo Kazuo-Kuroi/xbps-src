@@ -1,0 +1,9 @@
+Belka has FIONBIO from <termios.h>, and ioctl from here.
+--- a/src/read.c
++++ b/src/read.c
+@@ -44,4 +44,5 @@
+  * read.c: Terminal read functions
+  */
++#include <sys/ioctl.h>
+ #include <ctype.h>
+ #include <errno.h>

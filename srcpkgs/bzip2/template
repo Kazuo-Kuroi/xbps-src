@@ -2,7 +2,6 @@
 pkgname=bzip2
 version=1.0.8
 revision=2
-bootstrap=yes
 short_desc="Freely available, patent free, high-quality data compressor"
 maintainer="Orphaned <orphan@voidlinux.org>"
 license="bzip2-1.0.6"
@@ -23,34 +22,34 @@ do_check() {
 do_install() {
 	vbin bzip2-shared bzip2
 	vbin bzip2recover
-	ln -sf bzip2 ${DESTDIR}/usr/bin/bunzip2
-	ln -sf bzip2 ${DESTDIR}/usr/bin/bzcat
-	install -m755 bzdiff bzgrep bzmore ${DESTDIR}/usr/bin
+	ln -sf bzip2 ${DESTDIR}/opt/bin/bunzip2
+	ln -sf bzip2 ${DESTDIR}/opt/bin/bzcat
+	install -m755 bzdiff bzgrep bzmore ${DESTDIR}/opt/bin
 
-	vinstall libbz2.so.${version} 755 usr/lib
-	ln -s libbz2.so.${version} ${DESTDIR}/usr/lib/libbz2.so
-	ln -s libbz2.so.${version} ${DESTDIR}/usr/lib/libbz2.so.1
-	ln -s libbz2.so.${version} ${DESTDIR}/usr/lib/libbz2.so.1.0
+	vinstall libbz2.so.${version} 755 opt/lib
+	ln -s libbz2.so.${version} ${DESTDIR}/opt/lib/libbz2.so
+	ln -s libbz2.so.${version} ${DESTDIR}/opt/lib/libbz2.so.1
+	ln -s libbz2.so.${version} ${DESTDIR}/opt/lib/libbz2.so.1.0
 
-	vinstall libbz2.a 644 usr/lib
-	vinstall bzlib.h 644 usr/include
+	vinstall libbz2.a 644 opt/lib
+	vinstall bzlib.h 644 opt/include
 
-	vinstall "${FILESDIR}/bzip2.pc" 644 usr/lib/pkgconfig
-	vsed -i "s/@VERSION@/${version}/" "${DESTDIR}/usr/lib/pkgconfig/bzip2.pc"
+	vinstall "${FILESDIR}/bzip2.pc" 644 opt/lib/pkgconfig
+	vsed -i "s/@VERSION@/${version}/" "${DESTDIR}/opt/lib/pkgconfig/bzip2.pc"
 
 	vman bzip2.1
-	ln -sf bzip2.1 ${DESTDIR}/usr/share/man/man1/bunzip2.1
-	ln -sf bzip2.1 ${DESTDIR}/usr/share/man/man1/bzcat.1
-	ln -sf bzip2.1 ${DESTDIR}/usr/share/man/man1/bzip2recover.1
+	ln -sf bzip2.1 ${DESTDIR}/opt/share/man/man1/bunzip2.1
+	ln -sf bzip2.1 ${DESTDIR}/opt/share/man/man1/bzcat.1
+	ln -sf bzip2.1 ${DESTDIR}/opt/share/man/man1/bzip2recover.1
 }
 
 bzip2-devel_package() {
 	depends="bzip2-${version}_${revision}"
 	short_desc+=" - development files"
 	pkg_install() {
-		vmove usr/include
-		vmove usr/lib/pkgconfig
-		vmove "usr/lib/*.a"
-		vmove "usr/lib/*.so"
+		vmove opt/include
+		vmove opt/lib/pkgconfig
+		vmove "opt/lib/*.a"
+		vmove "opt/lib/*.so"
 	}
 }

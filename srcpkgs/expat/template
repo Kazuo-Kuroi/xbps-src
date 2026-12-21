@@ -19,17 +19,17 @@ expat-devel_package() {
 	depends="expat>=${version}_${revision}"
 	short_desc+=" - development files"
 	pkg_install() {
-		vmove usr/include
-		vmove "usr/lib/*.a"
-		vmove "usr/lib/*.so"
-		vmove usr/lib/cmake
-		vmove usr/lib/pkgconfig
+		vmove opt/include
+		vmove "opt/lib/*.a"
+		vmove "opt/lib/*.so"
+		vmove opt/lib/cmake
+		vmove opt/lib/pkgconfig
 	}
 }
 xmlwf_package() {
 	short_desc+=" - xmlwf utility"
 	pkg_install() {
-		vmove usr/bin
-		vmove usr/share
+		vmove opt/bin
+		vmove opt/share
 	}
 }

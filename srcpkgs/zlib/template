@@ -2,9 +2,8 @@
 pkgname=zlib
 version=1.4
 revision=1
-bootstrap=yes
 build_style=configure
-configure_args="--prefix=/usr --shared"
+configure_args="--prefix=/opt --shared"
 short_desc="Compression/decompression Library"
 maintainer="Leah Neukirchen <leah@vuxu.org>"
 license="Zlib"
@@ -13,14 +12,19 @@ changelog="https://www.zlib.net/ChangeLog.txt"
 distfiles="https://www.zlib.net/fossils/zlib-$version.tar.gz"
 checksum=02dd159783677a749c04adbdd02b55b8a2bcc7e054f51b76b549199a916ad584
 
+# Belka's linker takes no GNU version script.
+pre_configure() {
+	export LDSHARED="$CC -shared -Wl,-h,libz.so.1"
+}
+
 zlib-devel_package() {
 	depends="${sourcepkg}>=${version}_${revision}"
 	short_desc+=" - development files"
 	pkg_install() {
-		vmove usr/include
-		vmove usr/lib/pkgconfig
-		vmove "usr/lib/*.a"
-		vmove "usr/lib/*.so"
-		vmove usr/share
+		vmove opt/include
+		vmove opt/lib/pkgconfig
+		vmove "opt/lib/*.a"
+		vmove "opt/lib/*.so"
+		vmove opt/share
 	}
 }
