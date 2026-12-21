@@ -1,4 +1,5 @@
-#!/bin/bash
+#!/usr/bin/zsh -f
+. "$XBPS_COMMONDIR/xbps-src/bash.zsh"
 #
 # vim: set ts=4 sw=4 et:
 #
@@ -57,6 +58,6 @@ fi
 # Run post-fetch hooks.
 run_pkg_hooks post-fetch
 
-touch -f $XBPS_FETCH_DONE
+touch $XBPS_FETCH_DONE
 
 exit 0

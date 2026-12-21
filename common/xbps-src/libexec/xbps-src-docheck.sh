@@ -1,4 +1,5 @@
-#!/bin/bash
+#!/usr/bin/zsh -f
+. "$XBPS_COMMONDIR/xbps-src/bash.zsh"
 #
 # vim: set ts=4 sw=4 et:
 #
@@ -62,6 +63,6 @@ done
 
 run_step check optional
 
-touch -f $XBPS_CHECK_DONE
+touch $XBPS_CHECK_DONE
 
 exit 0

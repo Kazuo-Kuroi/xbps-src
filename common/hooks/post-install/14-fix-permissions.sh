@@ -7,7 +7,7 @@ change_file_perms() {
 	# permissions which will be set on matched files
 	local perms="$3"
 	if [ -d "$dir" ]; then
-		find "$dir" -type f -perm "/$permmask" -exec chmod -v "$perms" {} +
+		find "$dir" -type f -exec chmod "$perms" {} +
 	fi
 }
 
@@ -20,17 +20,17 @@ hook() {
 	fi
 
 	if [ -z "$nofixperms" ]; then
-		change_file_perms "/usr/share/man" 133 644
+		change_file_perms "/opt/share/man" 133 644
 		change_file_perms "/etc/apparmor.d" 111 644
-		change_file_perms "/usr/share/applications" 133 644
-		change_file_perms "/usr/share/help" 133 644
-		change_file_perms "/usr/share/icons" 133 644
-		change_file_perms "/usr/share/locale" 133 644
-		change_file_perms "/usr/share/metainfo" 133 644
-		change_file_perms "/usr/share/appdata" 133 644
-		change_file_perms "/usr/include" 133 644
-		change_file_perms "/usr/share/bash-completion/completions" 133 644
-		change_file_perms "/usr/share/fish/vendor_completions.d" 133 644
-		change_file_perms "/usr/share/zsh/site-functions" 133 644
+		change_file_perms "/opt/share/applications" 133 644
+		change_file_perms "/opt/share/help" 133 644
+		change_file_perms "/opt/share/icons" 133 644
+		change_file_perms "/opt/share/locale" 133 644
+		change_file_perms "/opt/share/metainfo" 133 644
+		change_file_perms "/opt/share/appdata" 133 644
+		change_file_perms "/opt/include" 133 644
+		change_file_perms "/opt/share/bash-completion/completions" 133 644
+		change_file_perms "/opt/share/fish/vendor_completions.d" 133 644
+		change_file_perms "/opt/share/zsh/site-functions" 133 644
 	fi
 }

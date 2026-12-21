@@ -1,4 +1,5 @@
-#!/bin/bash
+#!/usr/bin/zsh -f
+. "$XBPS_COMMONDIR/xbps-src/bash.zsh"
 #
 # vim: set ts=4 sw=4 et:
 #
@@ -46,6 +47,6 @@ source_file $XBPS_COMMONDIR/environment/build-style/${build_style}.sh
 setup_pkg_depends $pkgname || exit 1
 run_pkg_hooks pre-pkg
 
-touch -f $XBPS_PREPKG_DONE
+touch $XBPS_PREPKG_DONE
 
 exit 0

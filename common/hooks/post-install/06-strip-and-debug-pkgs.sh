@@ -11,14 +11,14 @@ make_debug() {
 	fname="${1##*/}"
 	dbgfile="${dname}/${fname}"
 
-	mkdir -p "${PKGDESTDIR}/usr/lib/debug/${dname}"
+	mkdir -p "${PKGDESTDIR}/opt/lib/debug/${dname}"
 	$OBJCOPY --only-keep-debug --compress-debug-sections \
-		"$1" "${PKGDESTDIR}/usr/lib/debug/${dbgfile}"
+		"$1" "${PKGDESTDIR}/opt/lib/debug/${dbgfile}"
 	if [ $? -ne 0 ]; then
 		msg_red "${pkgver}: failed to create dbg file: ${dbgfile}\n"
 		return 1
 	fi
-	chmod 644 "${PKGDESTDIR}/usr/lib/debug/${dbgfile}"
+	chmod 644 "${PKGDESTDIR}/opt/lib/debug/${dbgfile}"
 }
 
 attach_debug() {
@@ -30,7 +30,7 @@ attach_debug() {
 	fname="${1##*/}"
 	dbgfile="${dname}/${fname}"
 
-	$OBJCOPY --add-gnu-debuglink="${PKGDESTDIR}/usr/lib/debug/${dbgfile}" "$1"
+	$OBJCOPY --add-gnu-debuglink="${PKGDESTDIR}/opt/lib/debug/${dbgfile}" "$1"
 	if [ $? -ne 0 ]; then
 		msg_red "${pkgver}: failed to attach dbg to ${dbgfile}\n"
 		return 1
@@ -41,18 +41,18 @@ create_debug_pkg() {
 	local _pkgname= _destdir=
 
 	[ -n "$nodebug" ] && return 0
-	[ ! -d "${PKGDESTDIR}/usr/lib/debug" ] && return 0
+	[ ! -d "${PKGDESTDIR}/opt/lib/debug" ] && return 0
 
 	_pkgname="${pkgname}-dbg-${version}"
 	_destdir="${XBPS_DESTDIR}/${XBPS_CROSS_TRIPLET}/${_pkgname}"
-	mkdir -p "${_destdir}/usr/lib"
-	mv ${PKGDESTDIR}/usr/lib/debug ${_destdir}/usr/lib
+	mkdir -p "${_destdir}/opt/lib"
+	mv ${PKGDESTDIR}/opt/lib/debug ${_destdir}/opt/lib
 	if [ $? -ne 0 ]; then
 		msg_red "$pkgver: failed to create debug pkg\n"
 		return 1
 	fi
 	printf "${pkgver} " >> ${XBPS_STATEDIR}/${pkgname}-dbg-rdeps
-	rmdir --ignore-fail-on-non-empty "${PKGDESTDIR}/usr/lib" 2>/dev/null
+	rmdir "${PKGDESTDIR}/opt/lib" 2>/dev/null
 	return 0
 }
 
@@ -66,7 +66,7 @@ hook() {
 	STRIPCMD=/usr/bin/$STRIP
 
 	find ${PKGDESTDIR} -type f | while read -r f; do
-		if [[ $f =~ ^${PKGDESTDIR}/usr/lib/debug/ ]]; then
+		if [[ $f =~ ^${PKGDESTDIR}/opt/lib/debug/ ]]; then
 			continue
 		fi
 
@@ -81,7 +81,14 @@ hook() {
 			unset found
 			continue
 		fi
+		# Belka: strip(1) would damage what illumos ld linked; ld has
+		# stripped it (environment/configure/hardening.sh). There are no
+		# -dbg packages: with XBPS_DEBUG_PKGS the symbols stay in the file.
 		case "$(file -bi "$f")" in
+		application/x-executable*|application/x-sharedlib*|application/x-pie-executable*)
+			[[ $(file -b "$f") =~ "not stripped" ]] && [ -z "$XBPS_DEBUG_PKGS" ] &&
+				msg_warn "$pkgver: not stripped, as LDFLAGS did not reach its link: ${f#$PKGDESTDIR}\n"
+			continue ;;
 		application/x-executable*)
 			chmod +w "$f"
 			if [[ $(file $f) =~ "statically linked" ]]; then

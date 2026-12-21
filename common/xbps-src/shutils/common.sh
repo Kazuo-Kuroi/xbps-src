@@ -37,18 +37,20 @@ fi
 
 
 run_func() {
-    local func="$1" desc="$2" funcname="$3" restoretrap= logpipe= logfile= teepid=
+    local func="$1" desc="$2" funcname="$3" logpipe= logfile= teepid=
+    local outer_trap="$err_trap" err_trap=
 
     : ${funcname:=$func}
 
-    logpipe=$(mktemp -u -p ${XBPS_STATEDIR} ${pkgname}_${XBPS_CROSS_BUILD}_XXXXXXXX.logpipe) || exit 1
+    logpipe=$(mktemp -u ${XBPS_STATEDIR}/logpipe_${pkgname}_${XBPS_CROSS_BUILD}_XXXXXXXX) || exit 1
     logfile=${XBPS_STATEDIR}/${pkgname}_${XBPS_CROSS_BUILD}_${funcname}.log
 
     msg_normal "${pkgver:-xbps-src}: running ${desc:-${func}} ...\n"
 
-    set -E
-    restoretrap=$(trap -p ERR)
-    trap 'error_func $funcname $LINENO' ERR
+    # Belka: under zsh an ERR trap already fires inside functions, and
+    # is not shown by trap -p, so what to go back to is kept here.
+    err_trap="error_func $funcname"
+    trap "$err_trap" ERR
 
     mkfifo "$logpipe"
     tee "$logfile" < "$logpipe" &
@@ -59,8 +61,11 @@ run_func() {
     wait $teepid
     rm "$logpipe"
 
-    eval "$restoretrap"
-    set +E
+    if [ -n "$outer_trap" ]; then
+        trap "$outer_trap" ERR
+    else
+        trap - ERR
+    fi
 }
 
 ch_wrksrc() {
@@ -119,17 +124,12 @@ run_step() {
 }
 
 error_func() {
-    local err=$?
-    local src=
-    local i=
-    [ -n "$1" -a -n "$2" ] || exit 1;
+    local err=$? i
+    [ -n "$1" ] || exit 1
 
-    msg_red "$pkgver: $1: '${BASH_COMMAND}' exited with $err\n"
-    for ((i=1;i<${#FUNCNAME[@]};i++)); do
-        src=${BASH_SOURCE[$i]}
-        src=${src#$XBPS_DISTDIR/}
-        msg_red "  in ${FUNCNAME[$i]}() at $src:${BASH_LINENO[$i-1]}\n"
-        [ "${FUNCNAME[$i]}" = "$1" ] && break;
+    msg_red "$pkgver: $1: a command exited with $err\n"
+    for i in "${funcfiletrace[@]}"; do
+        msg_red "  at ${i#$XBPS_DISTDIR/}\n"
     done
     exit 1
 }
@@ -341,6 +341,7 @@ get_endian() {
         mips*)    echo "be";;
         ppc*le)   echo "le";;
         ppc*)     echo "be";;
+        amd64)    echo "le";;
         x86_64)   echo "le";;
         riscv64)   echo "le";;
     esac
@@ -369,6 +370,7 @@ get_wordsize() {
         mips*)    echo "32";;
         ppc64*)   echo "64";;
         ppc*)     echo "32";;
+        amd64)    echo "64";;
         x86_64)   echo "64";;
         riscv64)   echo "64";;
     esac
@@ -508,7 +510,7 @@ setup_pkg() {
     # Check if base-chroot is already installed.
     if [ -z "$bootstrap" -a -z "$CHROOT_READY" -a "z$show_problems" != "zignore-problems" ]; then
         msg_red "${pkg} is not a bootstrap package and cannot be built without bootstrapping first.\n"
-        msg_normal "binary bootstrapping for ${XBPS_MACHINE} in ${XBPS_MASTERDIR}...\n"
+        msg_normal "preparing a build root for ${XBPS_MACHINE} in ${XBPS_MASTERDIR}...\n"
         install_base_chroot "$XBPS_MACHINE"
     fi
 

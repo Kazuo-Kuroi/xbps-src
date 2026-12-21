@@ -1,4 +1,5 @@
-#!/bin/bash
+#!/usr/bin/zsh -f
+. "$XBPS_COMMONDIR/xbps-src/bash.zsh"
 #
 # vim: set ts=4 sw=4 et:
 #
@@ -42,7 +43,7 @@ if [ "$SUBPKG_MODE"  = "no" ]; then
 
         run_step install "$optional" skip
 
-        touch -f $XBPS_INSTALL_DONE
+        touch $XBPS_INSTALL_DONE
     fi
     exit 0
 fi
@@ -66,7 +67,7 @@ if [ ! -f $XBPS_SUBPKG_INSTALL_DONE -o -n "$XBPS_BUILD_FORCEMODE" ]; then
 
         source_file $XBPS_COMMONDIR/environment/build-style/${build_style}.sh
 
-        install -d $PKGDESTDIR
+        mkdir -p $PKGDESTDIR
         if declare -f pkg_install >/dev/null; then
             run_pkg_hooks pre-install
             run_func pkg_install
@@ -74,7 +75,7 @@ if [ ! -f $XBPS_SUBPKG_INSTALL_DONE -o -n "$XBPS_BUILD_FORCEMODE" ]; then
     fi
     setup_pkg_depends ${pkgname:=$PKGNAME} || exit 1
     run_pkg_hooks post-install
-    touch -f $XBPS_SUBPKG_INSTALL_DONE
+    touch $XBPS_SUBPKG_INSTALL_DONE
 fi
 
 exit 0

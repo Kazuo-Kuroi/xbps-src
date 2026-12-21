@@ -178,7 +178,7 @@ vsrccopy() {
 	_tgt="${@: -1}"
 	mkdir -p "$_tgt"
 	while [ $# -gt 1 ]; do
-		cp -a "${XBPS_SRCDISTDIR}/${pkgname}-${version}/$1" "$_tgt"
+		cp -RpP "${XBPS_SRCDISTDIR}/${pkgname}-${version}/$1" "$_tgt"
 		shift
 	done
 }

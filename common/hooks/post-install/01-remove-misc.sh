@@ -5,7 +5,7 @@ hook() {
 		*) return 0;;
 	esac
 	# Remove charset.alias on musl
-	if [ -f $PKGDESTDIR/usr/lib/charset.alias ]; then
-		rm -f $PKGDESTDIR/usr/lib/charset.alias
+	if [ -f $PKGDESTDIR/opt/lib/charset.alias ]; then
+		rm -f $PKGDESTDIR/opt/lib/charset.alias
 	fi
 }

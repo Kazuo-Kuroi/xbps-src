@@ -1,10 +1,10 @@
 # This hook uncompresses man(1) files.
 
 hook() {
-	local f lnkat mandir=${PKGDESTDIR}/usr/share/man
+	local f lnkat mandir=${PKGDESTDIR}/opt/share/man
 
 	if [ ! -d $mandir ] ||
-	   [ -z "$(find $mandir -regex '.*\.\(gz\|bz2\)' -print -quit)" ]; then
+	   [ -z "$(find $mandir -regex '.*\.\(gz\|bz2\)' -print)" ]; then
 		return 0
 	fi
 

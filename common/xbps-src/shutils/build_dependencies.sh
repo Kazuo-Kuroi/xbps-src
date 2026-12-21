@@ -48,6 +48,41 @@ setup_pkg_depends() {
 }
 
 #
+# Belka: the parts of the base system, which xbps shows as installed
+# packages that nothing changes. The build root has the system's own.
+#
+base_parts() {
+    local f
+    for f in /usr/share/xbps.d/base/*.plist; do
+        f=${f##*/}
+        [ "$f" = "*.plist" ] || echo "${f%.plist}"
+    done
+}
+
+# Returns 0 if a part is or provides the package $1.
+base_provides() {
+    local part p
+    for part in $(base_parts); do
+        [ "$part" = "$1" ] && return 0
+        for p in $(xbps-query -p provides $part 2>/dev/null); do
+            [ "${p%-*}" = "$1" ] && return 0
+        done
+    done
+    return 1
+}
+
+# Prints the part that has the shared library $1.
+base_shlib() {
+    local part so
+    for part in $(base_parts); do
+        for so in $(xbps-query -p shlib-provides $part 2>/dev/null); do
+            [ "$so" = "$1" ] && echo "$part" && return 0
+        done
+    done
+    return 1
+}
+
+#
 # Install required package dependencies, like:
 #
 #	xbps-install -Ay <pkgs>
@@ -177,6 +212,10 @@ install_pkg_deps() {
         templates=""
         # check validity
         for f in ${hostmakedepends}; do
+            if base_provides "$f"; then
+                echo "   [host] ${f}: in the base system"
+                continue
+            fi
             if [ -f $XBPS_SRCPKGDIR/$f/template ]; then
                 templates+=" $f"
                 continue
@@ -217,7 +256,7 @@ install_pkg_deps() {
                 echo "   [host] ${_vpkg}: not found"
                 host_missing_deps+=("$_vpkg")
             fi
-        done < <($XBPS_CHECKVERS_CMD -D $XBPS_DISTDIR -sm $templates)
+        done < <([ -z "$templates" ] || $XBPS_CHECKVERS_CMD -D $XBPS_DISTDIR -sm $templates)
     fi
 
     #
@@ -227,6 +266,10 @@ install_pkg_deps() {
         templates=""
         # check validity
         for f in ${checkdepends}; do
+            if base_provides "$f"; then
+                echo "   [check] ${f}: in the base system"
+                continue
+            fi
             if [ -f $XBPS_SRCPKGDIR/$f/template ]; then
                 templates+=" $f"
                 continue
@@ -267,7 +310,7 @@ install_pkg_deps() {
                 echo "   [check] ${_vpkg}: not found"
                 host_missing_deps+=("$_vpkg")
             fi
-        done < <($XBPS_CHECKVERS_CMD -D $XBPS_DISTDIR -sm ${templates})
+        done < <([ -z "$templates" ] || $XBPS_CHECKVERS_CMD -D $XBPS_DISTDIR -sm ${templates})
     fi
 
     #
@@ -277,6 +320,10 @@ install_pkg_deps() {
         templates=""
         # check validity
         for f in ${makedepends}; do
+            if base_provides "$f"; then
+                echo "   [target] ${f}: in the base system"
+                continue
+            fi
             if [ -f $XBPS_SRCPKGDIR/$f/template ]; then
                 templates+=" $f"
                 continue
@@ -317,7 +364,7 @@ install_pkg_deps() {
                 echo "   [target] ${_vpkg}: not found"
                 missing_deps+=("$_vpkg")
             fi
-        done < <($XBPS_CHECKVERS_XCMD -D $XBPS_DISTDIR -sm $templates)
+        done < <([ -z "$templates" ] || $XBPS_CHECKVERS_XCMD -D $XBPS_DISTDIR -sm $templates)
     fi
 
     #
@@ -327,6 +374,10 @@ install_pkg_deps() {
     if [[ ${_cleandeps} ]]; then
         templates=""
         for f in ${_cleandeps}; do
+            if base_provides "$f"; then
+                echo "   [runtime] ${f}: in the base system"
+                continue
+            fi
             if [ -f $XBPS_SRCPKGDIR/$f/template ]; then
                 templates+=" $f"
                 continue
@@ -367,7 +418,7 @@ install_pkg_deps() {
                 echo "   [runtime] ${_vpkg}: not found"
                 missing_rdeps+=("$_vpkg")
             fi
-        done < <($XBPS_CHECKVERS_XCMD -D $XBPS_DISTDIR -sm $templates)
+        done < <([ -z "$templates" ] || $XBPS_CHECKVERS_XCMD -D $XBPS_DISTDIR -sm $templates)
     fi
 
     if [ -n "$XBPS_BUILD_ONLY_ONE_PKG" ]; then
@@ -391,7 +442,7 @@ install_pkg_deps() {
         # do not check when building dependencies, except for "full" (-K)
         [ "$XBPS_CHECK_PKGS" == full ] || unset XBPS_CHECK_PKGS
         exec env XBPS_DEPENDENCY=1 XBPS_BINPKG_EXISTS=1 XBPS_DEPENDS_CHAIN="$XBPS_DEPENDS_CHAIN, $sourcepkg(host)" \
-            $XBPS_LIBEXECDIR/build.sh $sourcepkg $pkg $target $cross_prepare || exit $?
+            /usr/bin/zsh -f $XBPS_LIBEXECDIR/build.sh $sourcepkg $pkg $target $cross_prepare || exit $?
         ) || exit $?
         host_binpkg_deps+=("$i")
     done
@@ -406,7 +457,7 @@ install_pkg_deps() {
         # do not check when building dependencies, except for "full" (-K)
         [ "$XBPS_CHECK_PKGS" == full ] || unset XBPS_CHECK_PKGS
         exec env XBPS_DEPENDENCY=1 XBPS_BINPKG_EXISTS=1 XBPS_DEPENDS_CHAIN="$XBPS_DEPENDS_CHAIN, $sourcepkg(${cross:-host})" \
-            $XBPS_LIBEXECDIR/build.sh $sourcepkg $pkg $target $cross $cross_prepare || exit $?
+            /usr/bin/zsh -f $XBPS_LIBEXECDIR/build.sh $sourcepkg $pkg $target $cross $cross_prepare || exit $?
         ) || exit $?
         binpkg_deps+=("$i")
     done
@@ -426,7 +477,7 @@ install_pkg_deps() {
         # do not check when building dependencies, except for "full" (-K)
         [ "$XBPS_CHECK_PKGS" == full ] || unset XBPS_CHECK_PKGS
         exec env XBPS_DEPENDENCY=1 XBPS_BINPKG_EXISTS=1 XBPS_DEPENDS_CHAIN="$XBPS_DEPENDS_CHAIN, $sourcepkg(${cross:-host})" \
-            $XBPS_LIBEXECDIR/build.sh $sourcepkg $pkg $target $cross $cross_prepare || exit $?
+            /usr/bin/zsh -f $XBPS_LIBEXECDIR/build.sh $sourcepkg $pkg $target $cross $cross_prepare || exit $?
         ) || exit $?
     done
 

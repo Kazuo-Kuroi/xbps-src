@@ -216,7 +216,7 @@ hook() {
 	local -A _file_idxs
 
 	# Create a map from target file to index in _distfiles/_checksums
-	for i in ${!_distfiles[@]}; do
+	for i in {0..$((${#_distfiles[@]} - 1))}; do
 		f="${_distfiles[$i]}"
 		curfile="${f#*>}"
 		curfile="${curfile##*/}"
@@ -239,7 +239,7 @@ hook() {
 	fi
 
 	# Detect distfiles with obsolete checksum and purge them from the cache
-	for f in ${!_file_idxs[@]}; do
+	for f in ${(k)_file_idxs[@]}; do
 		distfile="$srcdir/$f"
 		for i in ${_file_idxs["$f"]}; do
 			if [[ -f $distfile ]]; then
@@ -266,7 +266,7 @@ hook() {
 	[[ $dfcount -eq $dfgood ]] && return
 
 	# Download missing distfiles and verify their checksums
-	for curfile in ${!_file_idxs[@]}; do
+	for curfile in ${(k)_file_idxs[@]}; do
 		distfile="$srcdir/$curfile"
 		set -- ${_file_idxs["$curfile"]}
 		i="$1"

@@ -8,16 +8,13 @@ fi
 # our defaults
 TEMPLATE_CONFIGURE_ARGS="${configure_args}"
 
-export configure_args="--prefix=/usr --sysconfdir=/etc --sbindir=/usr/bin --bindir=/usr/bin
- --mandir=/usr/share/man --infodir=/usr/share/info --localstatedir=/var"
+export configure_args="--prefix=/opt --sysconfdir=/etc/opt --sbindir=/opt/bin --bindir=/opt/bin
+ --mandir=/opt/share/man --infodir=/opt/share/info --localstatedir=/var/opt"
 
 . ${XBPS_COMMONDIR}/build-profiles/${XBPS_MACHINE}.sh
 export configure_args; configure_args+=" --host=$XBPS_TRIPLET --build=$XBPS_TRIPLET"
 
-# Always use wordsize-specific libdir even though the real path is lib
-# This is to make sure 32-bit and 64-bit libs can coexist when looking
-# up things (the opposite-libdir is always symlinked as libNN)
-export configure_args; configure_args+=" --libdir=\${exec_prefix}/lib${XBPS_TARGET_WORDSIZE}"
+export configure_args; configure_args+=" --libdir=\${exec_prefix}/lib"
 
 _AUTOCONFCACHEDIR=${XBPS_COMMONDIR}/environment/configure/autoconf_cache
 

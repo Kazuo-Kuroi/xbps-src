@@ -26,7 +26,7 @@ genpkg() {
 
 	# Lock binpkg
 	trap "rm -f '$_pkglock'" ERR EXIT
-	touch -f "$_pkglock"
+	touch "$_pkglock"
 
 	if [ ! -d $pkgdir ]; then
 		mkdir -p $pkgdir

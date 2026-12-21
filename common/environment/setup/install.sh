@@ -19,11 +19,16 @@ for cmd in vinstall vcopy vcompletion vmove vmkdir vbin vman vdoc vconf vsconf v
 	alias ${cmd}="set -f; _noglob_helper _${cmd}"
 done
 
+# Belka: install(1) has no -D.
+_install_file() {
+	mkdir -p "${3%/*}" && cp -f "$2" "$3" && chmod "$1" "$3"
+}
+
 _vsv() {
 	local service="$1"
 	local facility="${2:-daemon}"
 	local LN_OPTS="-s"
-	local svdir="${PKGDESTDIR}/etc/sv/${service}"
+	local svdir="${PKGDESTDIR}/etc/opt/sv/${service}"
 
 	if [ $# -lt 1 ] || [ $# -gt 2 ]; then
 		# pkgver is defined in common/xbps-src/shutils/commmon.sh
@@ -54,7 +59,7 @@ _vsv() {
 	fi
 	ln ${LN_OPTS} "/run/runit/supervise.${service}-log" "$svdir/log/supervise"
 	if [ -e "$svdir/log/run" ] && [ ! -L "$svdir/log/run" ]; then
-		chmod 755 "${PKGDESTDIR}/etc/sv/${service}/log/run"
+		chmod 755 "${PKGDESTDIR}/etc/opt/sv/${service}/log/run"
 	fi
 }
 
@@ -66,7 +71,7 @@ _vbin() {
 		return 1
 	fi
 
-	vinstall "$file" 755 usr/bin "$targetfile"
+	vinstall "$file" 755 opt/bin "$targetfile"
 }
 
 _vman() {
@@ -106,7 +111,7 @@ _vman() {
 	fi
 
 	if [[ ${mandir} == *man[0-9n] ]] ; then
-		vinstall "$file" 644 "usr/share/man/${mandir}" "$name"
+		vinstall "$file" 644 "opt/share/man/${mandir}" "$name"
 		return 0
 	fi
 
@@ -124,7 +129,7 @@ _vdoc() {
 
 	# pkgname is defined in the package
 	# shellcheck disable=SC2154
-	vinstall "$file" 644 "usr/share/doc/${pkgname}" "$targetfile"
+	vinstall "$file" 644 "opt/share/doc/${pkgname}" "$targetfile"
 }
 
 _vconf() {
@@ -135,7 +140,7 @@ _vconf() {
 		return 1
 	fi
 
-	vinstall "$file" 644 etc "$targetfile"
+	vinstall "$file" 644 etc/opt "$targetfile"
 }
 
 _vsconf() {
@@ -146,7 +151,7 @@ _vsconf() {
 		return 1
 	fi
 
-	vinstall "$file" 644 "usr/share/examples/${pkgname}" "$targetfile"
+	vinstall "$file" 644 "opt/share/examples/${pkgname}" "$targetfile"
 }
 
 _vlicense() {
@@ -157,7 +162,7 @@ _vlicense() {
 		return 1
 	fi
 
-	vinstall "$file" 644 "usr/share/licenses/${pkgname}" "$targetfile"
+	vinstall "$file" 644 "opt/share/licenses/${pkgname}" "$targetfile"
 }
 
 _vinstall() {
@@ -179,9 +184,9 @@ _vinstall() {
 	fi
 
 	if [ -z "$targetfile" ]; then
-		install -Dm"${mode}" "${file}" "${PKGDESTDIR}/${targetdir}/${file##*/}"
+		_install_file "${mode}" "${file}" "${PKGDESTDIR}/${targetdir}/${file##*/}"
 	else
-		install -Dm"${mode}" "${file}" "${PKGDESTDIR}/${targetdir}/${targetfile##*/}"
+		_install_file "${mode}" "${file}" "${PKGDESTDIR}/${targetdir}/${targetfile##*/}"
 	fi
 }
 
@@ -199,7 +204,7 @@ _vcopy() {
 
 	# intentionally unquoted for globbing
 	# shellcheck disable=SC2086
-	cp -a $files "${PKGDESTDIR}/${targetdir}"
+	cp -RpP $files "${PKGDESTDIR}/${targetdir}"
 }
 
 _vmove() {
@@ -225,13 +230,13 @@ _vmove() {
 	done
 
 	if [ -z "${_targetdir}" ]; then
-		[ ! -d "${PKGDESTDIR}" ] && install -d "${PKGDESTDIR}"
+		[ ! -d "${PKGDESTDIR}" ] && mkdir -p "${PKGDESTDIR}"
 		# intentionally unquoted for globbing
 		# shellcheck disable=SC2086
 		mv "${DESTDIR}"/$files "${PKGDESTDIR}"
 	else
 		if [ ! -d "${PKGDESTDIR}/${_targetdir}" ]; then
-			install -d "${PKGDESTDIR}/${_targetdir}"
+			mkdir -p "${PKGDESTDIR}/${_targetdir}"
 		fi
 		# intentionally unquoted for globbing
 		# shellcheck disable=SC2086
@@ -253,9 +258,9 @@ _vmkdir() {
 	fi
 
 	if [ -z "$mode" ]; then
-		install -d "${PKGDESTDIR}/${dir}"
+		mkdir -p "${PKGDESTDIR}/${dir}"
 	else
-		install -dm"${mode}" "${PKGDESTDIR}/${dir}"
+		mkdir -p -m "${mode}" "${PKGDESTDIR}/${dir}"
 	fi
 }
 

@@ -6,24 +6,26 @@
 # call.
 
 vsed() {
-	local files=() regexes=() OPTIND OPTSTRING="ie:" has_inline=
+	local files=() regexes=() operands=() has_inline= i f rx
 
-	eval set -- "$(getopt -s bash "$OPTSTRING" "$@")";
-
-	while getopts "$OPTSTRING" opt; do
-		case $opt in
-			i) has_inline=1 ;;
-			e) regexes+=("$OPTARG") ;;
-			*) ;;
+	# Options may follow files, as with GNU getopt.
+	while [ $# -gt 0 ]; do
+		case "$1" in
+			-i) has_inline=1 ;;
+			-e) regexes+=("$2"); shift ;;
+			-e*) regexes+=("${1#-e}") ;;
+			-ie) has_inline=1; regexes+=("$2"); shift ;;
+			--) shift; operands+=("$@"); break ;;
+			*) operands+=("$1") ;;
 		esac
+		shift
 	done
+	set -- "${operands[@]}"
 
 	if ! [ "$has_inline" ]; then
 		msg_red "$pkgver: vsed: you must specify -i.\n"
 		return 1
 	fi
-
-	shift $(($OPTIND - 1))
 
 	if [ ${#regexes[@]} -eq 0 ] && [ $# -ge 2 ]; then
 		regexes+=("$1")

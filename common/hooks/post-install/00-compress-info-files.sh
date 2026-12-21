@@ -7,15 +7,15 @@ hook() {
 	# Find out if this package contains info files and compress
 	# all them with gzip.
 	#
-	if [ ! -f ${PKGDESTDIR}/usr/share/info/dir ]; then
+	if [ ! -f ${PKGDESTDIR}/opt/share/info/dir ]; then
 		return 0
 	fi
 	# Always remove this file if curpkg is not texinfo.
 	if [ "$pkgname" != "texinfo" ]; then
-		rm -f ${PKGDESTDIR}/usr/share/info/dir
+		rm -f ${PKGDESTDIR}/opt/share/info/dir
 	fi
 
-	find ${PKGDESTDIR}/usr/share/info -type f -follow | while read -r f; do
+	find ${PKGDESTDIR}/opt/share/info -type f -follow | while read -r f; do
 		j=$(echo "$f"|sed -e "$fpattern")
 		[ "$j" = "" ] && continue
 		[ "$j" = "/usr/share/info/dir" ] && continue

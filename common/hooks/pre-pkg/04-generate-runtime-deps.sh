@@ -91,7 +91,7 @@ hook() {
     fi
 
     depsftmp=$(mktemp) || exit 1
-    find ${PKGDESTDIR} -type f -perm -u+w > $depsftmp 2>/dev/null
+    find ${PKGDESTDIR} -type f > $depsftmp 2>/dev/null
 
     _shlibtmp=$(mktemp) || exit 1
     parse_shlib_needed 3>&1 >"$_shlibtmp" <"$depsftmp"
@@ -140,6 +140,10 @@ hook() {
         elif _pkgname="$(cd "$_shlib_dir" && grep -F -l -x "$f" *.nosoname 2>/dev/null)"; then
             _pkgname=${_pkgname%.nosoname}
             _sdep="${_pkgname}>=${version}_${revision}"
+        # Belka: a part of the base has it: that part, as new as here.
+        elif _pkgname="$(base_shlib "$f")"; then
+            _sdep="${_pkgname}>=$($XBPS_UHELPER_CMD version ${_pkgname})"
+            sorequires+="${f} "
         else
             _rdep="$(awk -v sl="$f" -v arch="$XBPS_TARGET_MACHINE" '$1 == sl && ($3 == "" || $3 == "ignore" || $3 == arch) { print $2; exit; }' "$mapshlibs")"
 

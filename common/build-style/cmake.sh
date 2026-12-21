@@ -53,10 +53,10 @@ SET(CMAKE_FIND_ROOT_PATH_MODE_INCLUDE ONLY)
 _EOF
 		cmake_args+=" -DCMAKE_TOOLCHAIN_FILE=${wrksrc}/${build_wrksrc}/${cmake_builddir}/cross_${XBPS_CROSS_TRIPLET}.cmake"
 	fi
-	cmake_args+=" -DCMAKE_INSTALL_PREFIX:PATH=/usr"
+	cmake_args+=" -DCMAKE_INSTALL_PREFIX:PATH=/opt"
 	cmake_args+=" -DCMAKE_BUILD_TYPE=None"
-	cmake_args+=" -DCMAKE_INSTALL_LIBDIR:PATH=lib${XBPS_TARGET_WORDSIZE}"
-	cmake_args+=" -DCMAKE_INSTALL_SYSCONFDIR:PATH=/etc"
+	cmake_args+=" -DCMAKE_INSTALL_LIBDIR:PATH=lib"
+	cmake_args+=" -DCMAKE_INSTALL_SYSCONFDIR:PATH=/etc/opt"
 
 	if [ "$CROSS_BUILD" ]; then
 		cmake_args+="

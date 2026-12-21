@@ -5,21 +5,24 @@ hook() {
 	local conflictRev= ignore= found= mapshlibs=$XBPS_COMMONDIR/shlibs
 	local emptypkg=yes
 
-	set +E
+	trap - ERR
 
-	# Check for forbidden directories that are symlinks in void.
-	for f in lib bin sbin lib64 lib32 usr/sbin usr/lib64; do
+	# Belka: a package keeps to /opt and its two partners; the rest is
+	# the base system's.
+	for f in "$PKGDESTDIR"/etc/* "$PKGDESTDIR"/var/*; do
+		[ -e "$f" ] || [ -L "$f" ] || continue
+		case "$f" in
+		*/etc/opt|*/var/opt) ;;
+		*)
+			msg_red "${pkgver}: ${f#$PKGDESTDIR} is the base system's, use /etc/opt or /var/opt.\n"
+			error=1
+			;;
+		esac
+	done
+	for f in opt/sbin opt/lib64 opt/lib32 opt/people; do
 		[ -e "${PKGDESTDIR}/${f}" ] || continue
-		if [ "${pkgname}" = "base-files" ]; then
-			if [ -L "${PKGDESTDIR}/${f}" ]; then
-				continue
-			fi
-			msg_red "${pkgver}: /${f} must be a symlink.\n"
-			error=1
-		else
-			msg_red "${pkgver}: /${f} must not exist.\n"
-			error=1
-		fi
+		msg_red "${pkgver}: /${f} must not exist.\n"
+		error=1
 	done
 
 	for f in var/run usr/local usr/etc; do
@@ -29,11 +32,11 @@ hook() {
 		fi
 	done
 
-	if [ -d ${PKGDESTDIR}/usr/lib/libexec ]; then
+	if [ -d ${PKGDESTDIR}/opt/lib/libexec ]; then
 		# Add exception for kconfig,
 		# other packages hard-coded path to its files
 		if [ "${pkgname}" != kconfig ]; then
-			msg_red "${pkgver}: /usr/lib/libexec directory is not allowed!\n"
+			msg_red "${pkgver}: /opt/lib/libexec directory is not allowed!\n"
 			error=1
 		fi
 	fi
@@ -47,7 +50,7 @@ hook() {
 				error=1
 			fi
 			;;
-		lib|bin|sbin|lib64|lib32|usr|var|opt|etc|boot|srv)
+		opt|etc|var)
 			emptypkg=no
 			;;
 		INSTALL|INSTALL.msg|REMOVE|REMOVE.msg|rdeps|shlib-requires|shlib-provides)
@@ -57,7 +60,7 @@ hook() {
 			fi
 			;;
 		*)
-			msg_red "${pkgver}: /${f} directory is not allowed, remove it!\n"
+			msg_red "${pkgver}: /${f} is the base system's, install under /opt.\n"
 			error=1
 			;;
 		esac
@@ -81,10 +84,10 @@ hook() {
 		fi
 	done
 
-	# Check for l10n files in usr/lib/locale
-	if [ -d ${PKGDESTDIR}/usr/lib/locale ]; then
+	# Check for l10n files in opt/lib/locale
+	if [ -d ${PKGDESTDIR}/opt/lib/locale ]; then
 		local locale_allow=0 ldir
-		local lroot="${PKGDESTDIR}/usr/lib/locale"
+		local lroot="${PKGDESTDIR}/opt/lib/locale"
 
 		if [ "${pkgname}" = "glibc" ]; then
 			# glibc gets an exception for its included C.utf8 locale
@@ -102,68 +105,68 @@ hook() {
 	fi
 
 	# Check for bash completions in etc/bash_completion.d
-	# should be on usr/share/bash-completion/completions
-	if [ -d ${PKGDESTDIR}/etc/bash_completion.d ]; then
+	# should be on opt/share/bash-completion/completions
+	if [ -d ${PKGDESTDIR}/etc/opt/bash_completion.d ]; then
 		msg_red "${pkgver}: /etc/bash_completion.d is forbidden. Use /usr/share/bash-completion/completions.\n"
 		error=1
 	fi
 
-	if [ -d ${PKGDESTDIR}/usr/share/zsh/vendor-functions ]; then
+	if [ -d ${PKGDESTDIR}/opt/share/zsh/vendor-functions ]; then
 		msg_red "${pkgver}: /usr/share/zsh/vendor-functions is forbidden. Use /usr/share/zsh/site-functions.\n"
 	fi
 
-	if [ -d ${PKGDESTDIR}/usr/share/zsh/vendor-completions ]; then
+	if [ -d ${PKGDESTDIR}/opt/share/zsh/vendor-completions ]; then
 		msg_red "${pkgver}: /usr/share/zsh/vendor-completions is forbidden. Use /usr/share/zsh/site-functions.\n"
 	fi
 
 	# Prevent packages from installing to these paths in etc, they should use
-	# their equivalent in usr/lib
+	# their equivalent in opt/lib
 	for f in udev/{rules.d,hwdb.d} modprobe.d sysctl.d; do
-		if [ -d ${PKGDESTDIR}/etc/${f} ]; then
+		if [ -d ${PKGDESTDIR}/etc/opt/${f} ]; then
 			msg_red "${pkgver}: /etc/${f} is forbidden. Use /usr/lib/${f}.\n"
 			error=1
 		fi
 	done
 
-	# Likewise with the comment above but for usr/share
+	# Likewise with the comment above but for opt/share
 	for f in X11/xorg.conf.d gconf/schemas; do
-		if [ -d ${PKGDESTDIR}/etc/${f} ]; then
+		if [ -d ${PKGDESTDIR}/etc/opt/${f} ]; then
 			msg_red "${pkgver}: /etc/${f} is forbidden. Use /usr/share/${f}.\n"
 			error=1
 		fi
 	done
 
-	if [ -d ${PKGDESTDIR}/etc/dracut.conf.d ]; then
+	if [ -d ${PKGDESTDIR}/etc/opt/dracut.conf.d ]; then
 		msg_red "${pkgver}: /etc/dracut.conf.d is forbidden. Use /usr/lib/dracut/dracut.conf.d.\n"
 		error=1
 	fi
 
-	if [ -d ${PKGDESTDIR}/usr/usr ]; then
+	if [ -d ${PKGDESTDIR}/opt/usr ]; then
 		msg_red "${pkgver}: /usr/usr is forbidden, use /usr.\n"
 		error=1
 	fi
 
-	if [ -d ${PKGDESTDIR}/usr/man ]; then
+	if [ -d ${PKGDESTDIR}/opt/man ]; then
 		msg_red "${pkgver}: /usr/man is forbidden, use /usr/share/man.\n"
 		error=1
 	fi
 
-	if [[ -d ${PKGDESTDIR}/usr/share/man/man ]]; then
+	if [[ -d ${PKGDESTDIR}/opt/share/man/man ]]; then
 		msg_red "${pkgver}: /usr/share/man/man is forbidden, use /usr/share/man.\n"
 		error=1
 	fi
 
-	if [ -d ${PKGDESTDIR}/usr/doc ]; then
+	if [ -d ${PKGDESTDIR}/opt/doc ]; then
 		msg_red "${pkgver}: /usr/doc is forbidden. Use /usr/share/doc.\n"
 		error=1
 	fi
 
-	if [ -d ${PKGDESTDIR}/usr/dict ]; then
+	if [ -d ${PKGDESTDIR}/opt/dict ]; then
 		msg_red "${pkgver}: /usr/dict is forbidden. Use /usr/share/dict.\n"
 		error=1
 	fi
 
-	if [ -e ${PKGDESTDIR}/usr/share/glib-2.0/schemas/gschemas.compiled ]; then
+	if [ -e ${PKGDESTDIR}/opt/share/glib-2.0/schemas/gschemas.compiled ]; then
 		msg_red "${pkgver}: /usr/share/glib-2.0/schemas/gschemas.compiled is forbidden. Delete it.\n"
 		error=1
 	fi
@@ -171,7 +174,7 @@ hook() {
 	# Forbid files would be generated by mimedb trigger
 	for f in XMLnamespaces aliases generic-icons globs globs2 icons \
 		magic mime.cache subclasses treemagic types version ; do
-		if [ -f "${PKGDESTDIR}/usr/share/mime/$f" ]; then
+		if [ -f "${PKGDESTDIR}/opt/share/mime/$f" ]; then
 			msg_red "${pkgver}: /usr/share/mime/$f is forbidden. Delete it.\n"
 			error=1
 		fi

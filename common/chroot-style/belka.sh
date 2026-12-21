@@ -1,0 +1,1 @@
+/usr/share/xbps-src/chroot-style/belka.sh

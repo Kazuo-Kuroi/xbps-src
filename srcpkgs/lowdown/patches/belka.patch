@@ -1,0 +1,14 @@
+Belka's C library declares memmem and the like as glibc's does, under
+_GNU_SOURCE.
+
+--- a/configure
++++ b/configure
+@@ -720,7 +720,7 @@
+ #if !defined(__GNUC__) || (__GNUC__ < 4)
+ # define __attribute__(x)
+ #endif
+-#if defined(__linux__) || defined(__MINT__) || defined(__wasi__)
++#if defined(__linux__) || defined(__MINT__) || defined(__wasi__) || defined(__belka__)
+ # define _GNU_SOURCE /* memmem, memrchr, setresuid... */
+ # define _DEFAULT_SOURCE /* le32toh, crypt, ... */
+ #endif

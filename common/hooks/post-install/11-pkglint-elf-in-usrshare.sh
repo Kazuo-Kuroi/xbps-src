@@ -7,7 +7,7 @@
 hook() {
     local matches mime file f prune_expr dir
 
-    if [ ! -d ${PKGDESTDIR}/usr/share ]; then
+    if [ ! -d ${PKGDESTDIR}/opt/share ]; then
         return 0
     fi
 
@@ -36,7 +36,7 @@ hook() {
                 fi
                 ;;
         esac
-    done < <(find $PKGDESTDIR/usr/share $prune_expr -type f | file --no-pad --mime-type --files-from -)
+    done < <(find $PKGDESTDIR/opt/share $prune_expr -type f | file --no-pad --mime-type --files-from -)
 
     # Check passed if no packages in pool
     if [ -z "$matches" ]; then

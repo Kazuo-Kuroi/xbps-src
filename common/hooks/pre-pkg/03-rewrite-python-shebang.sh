@@ -4,8 +4,8 @@
 hook() {
 	local pyver= shebang= off=
 
-	if [ -d ${PKGDESTDIR}/usr/lib/python* ]; then
-		pyver="$(find ${PKGDESTDIR}/usr/lib/python* -prune -type d | grep -o '[[:digit:]]\.[[:digit:]]\+$')"
+	if [ -d ${PKGDESTDIR}/opt/lib/python* ]; then
+		pyver="$(find ${PKGDESTDIR}/opt/lib/python* -prune -type d | grep -o '[[:digit:]]\.[[:digit:]]\+$')"
 	fi
 
 	if [ -n "$python_version" ]; then
@@ -20,8 +20,8 @@ hook() {
 		default_shebang="#!/usr/bin/python${pyver%.*}"
 	fi
 
-	grep -rlIZ -m1 '^#!.*python' "${PKGDESTDIR}" |
-		while IFS= read -r -d '' file; do
+	find "${PKGDESTDIR}" -type f -exec grep -lI -m1 '^#!.*python' {} + |
+		while IFS= read -r file; do
 			[ ! -s "$file" ] && continue
 
 			pyinterp=$(sed -n -E -e 2q -e 's@^#!(.*([[:space:]]|/))?(python([0-9](\.[0-9]+)?)?)([[:space:]]+.*|$)@\3@p' "$file")

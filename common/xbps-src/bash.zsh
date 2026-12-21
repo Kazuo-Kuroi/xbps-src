@@ -3,7 +3,7 @@
 # first; what is read after it is parsed with these options.
 emulate -R ksh
 setopt KSH_ARRAYS SH_WORD_SPLIT BASH_REMATCH BSD_ECHO NO_NOMATCH \
-	TYPESET_SILENT KSH_GLOB POSIX_BUILTINS NO_MULTIOS \
+	TYPESET_SILENT KSH_GLOB NO_POSIX_BUILTINS NO_MULTIOS \
 	OCTAL_ZEROES NO_LOCAL_OPTIONS NO_LOCAL_TRAPS
 zmodload zsh/parameter zsh/system zsh/datetime
 
@@ -50,11 +50,12 @@ unset() {
 mapfile() {
 	while [[ $1 == -* ]]; do shift; done
 	local __n=${1:-MAPFILE} __l
-	set -A $__n
+	local -a __a
 	while IFS= builtin read -r __l; do
-		set -A $__n "${(@P)__n}" "$__l"
+		__a+=("$__l")
 	done
-	[[ -n $__l ]] && set -A $__n "${(@P)__n}" "$__l"
+	[[ -n $__l ]] && __a+=("$__l")
+	set -A $__n "${__a[@]}"
 	return 0
 }
 readarray() { mapfile "$@"; }

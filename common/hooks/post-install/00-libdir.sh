@@ -2,6 +2,6 @@
 
 hook() {
 	if [ "${pkgname}" != "base-files" ]; then
-		rm -f ${PKGDESTDIR}/usr/lib${XBPS_TARGET_WORDSIZE}
+		rm -f ${PKGDESTDIR}/opt/lib64
 	fi
 }

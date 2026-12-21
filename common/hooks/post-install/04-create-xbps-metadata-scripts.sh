@@ -119,22 +119,22 @@ _EOF
 	#
 	# Handle binfmts trigger
 	#
-	if [ -n "${binfmts}" ] || [ -d "${PKGDESTDIR}/usr/share/binfmts" ]; then
+	if [ -n "${binfmts}" ] || [ -d "${PKGDESTDIR}/opt/share/binfmts" ]; then
 		_add_trigger binfmts
 	fi
 	if [ -n "${binfmts}" ]; then
 		echo "export binfmts=\"${binfmts}\"" >> $tmpf
 	fi
-	if [ -d "${PKGDESTDIR}/usr/share/binfmts" ]; then
-		_import_binfmts="$(find "${PKGDESTDIR}/usr/share/binfmts" -type f -printf '%f\n')"
+	if [ -d "${PKGDESTDIR}/opt/share/binfmts" ]; then
+		_import_binfmts="$(find "${PKGDESTDIR}/opt/share/binfmts" -type f -printf '%f\n')"
 		echo "export import_binfmts=\"${_import_binfmts}\"" >> $tmpf
 	fi
 	#
 	# Handle GNU Info files.
 	#
-	if [ -d "${PKGDESTDIR}/usr/share/info" ]; then
+	if [ -d "${PKGDESTDIR}/opt/share/info" ]; then
 		unset info_files
-		for f in $(find ${PKGDESTDIR}/usr/share/info -type f); do
+		for f in $(find ${PKGDESTDIR}/opt/share/info -type f); do
 			j=$(echo $f|sed -e "$fpattern")
 			[ "$j" = "" ] && continue
 			[ "$j" = "/usr/share/info/dir" ] && continue
@@ -152,13 +152,13 @@ _EOF
 	#
 	# Handle files in hwdb directory
 	#
-	if [ -d "${PKGDESTDIR}/usr/lib/udev/hwdb.d" ]; then
+	if [ -d "${PKGDESTDIR}/opt/lib/udev/hwdb.d" ]; then
 		_add_trigger hwdb.d-dir
 	fi
 	#
 	# Handle texmf database changes
 	#
-	if [ -d "${PKGDESTDIR}/usr/share/texmf-dist" ] ; then
+	if [ -d "${PKGDESTDIR}/opt/share/texmf-dist" ] ; then
 		_add_trigger texmf-dist
 	fi
 	#
@@ -200,8 +200,8 @@ _EOF
 	#
 	# Handle GTK+ Icon cache directories.
 	#
-	if [ -d ${PKGDESTDIR}/usr/share/icons ]; then
-		for f in ${PKGDESTDIR}/usr/share/icons/*; do
+	if [ -d ${PKGDESTDIR}/opt/share/icons ]; then
+		for f in ${PKGDESTDIR}/opt/share/icons/*; do
 			[ ! -d "${f}" ] && continue
 			_icondirs="${_icondirs} ${f#${PKGDESTDIR}}"
 		done
@@ -214,15 +214,15 @@ _EOF
 	# Handle .desktop files in /usr/share/applications with
 	# desktop-file-utils.
 	#
-	if [ -d ${PKGDESTDIR}/usr/share/applications ]; then
+	if [ -d ${PKGDESTDIR}/opt/share/applications ]; then
 		_add_trigger update-desktopdb
 	fi
 	#
 	# Handle GConf schemas/entries files with gconf-schemas.
 	#
-	if [ -d ${PKGDESTDIR}/usr/share/gconf/schemas ]; then
+	if [ -d ${PKGDESTDIR}/opt/share/gconf/schemas ]; then
 		_add_trigger gconf-schemas
-		for f in ${PKGDESTDIR}/usr/share/gconf/schemas/*.schemas; do
+		for f in ${PKGDESTDIR}/opt/share/gconf/schemas/*.schemas; do
 			_schemas="${_schemas} ${f##*/}"
 		done
 		echo "export gconf_schemas=\"${_schemas}\"" >> $tmpf
@@ -230,51 +230,51 @@ _EOF
 	#
 	# Handle gio-modules trigger.
 	#
-	if [ -d ${PKGDESTDIR}/usr/lib/gio/modules ]; then
+	if [ -d ${PKGDESTDIR}/opt/lib/gio/modules ]; then
 		_add_trigger gio-modules
 	fi
 	#
 	# Handle gtk immodules in /usr/lib/gtk-2.0/2.10.0/immodules with
 	# gtk-immodules
 	#
-	if [ -d ${PKGDESTDIR}/usr/lib/gtk-2.0/2.10.0/immodules ]; then
+	if [ -d ${PKGDESTDIR}/opt/lib/gtk-2.0/2.10.0/immodules ]; then
 		_add_trigger gtk-immodules
 	fi
 	#
 	# Handle gtk3 immodules in /usr/lib/gtk-3.0/3.0.0/immodules with
 	# gtk3-immodules
 	#
-	if [ -d ${PKGDESTDIR}/usr/lib/gtk-3.0/3.0.0/immodules ]; then
+	if [ -d ${PKGDESTDIR}/opt/lib/gtk-3.0/3.0.0/immodules ]; then
 		_add_trigger gtk3-immodules
 	fi
 	#
 	# Handle gsettings schemas in /usr/share/glib-2.0/schemas with
 	# gsettings-schemas.
 	#
-	if [ -d ${PKGDESTDIR}/usr/share/glib-2.0/schemas ]; then
+	if [ -d ${PKGDESTDIR}/opt/share/glib-2.0/schemas ]; then
 		_add_trigger gsettings-schemas
 	fi
 	#
 	# Handle gdk-pixbuf loadable modules in /usr/lib/gdk-pixbuf-2.0/2.10.0/loaders
 	# with gdk-pixbuf-loaders
 	#
-	if [ -d ${PKGDESTDIR}/usr/lib/gdk-pixbuf-2.0/2.10.0/loaders ]; then
+	if [ -d ${PKGDESTDIR}/opt/lib/gdk-pixbuf-2.0/2.10.0/loaders ]; then
 		_add_trigger gdk-pixbuf-loaders
 	fi
 	#
 	# Handle mime database in /usr/share/mime with update-mime-database.
 	#
-	if [ -d ${PKGDESTDIR}/usr/share/mime ]; then
+	if [ -d ${PKGDESTDIR}/opt/share/mime ]; then
 		_add_trigger mimedb
 	fi
 	#
 	# Handle python bytecode archives with pycompile trigger.
 	#
 	local pycompile_version
-	if [ -d ${PKGDESTDIR}/usr/lib/python* ]; then
-		pycompile_version="$(find ${PKGDESTDIR}/usr/lib/python* -prune -type d | grep -o '[[:digit:]]\.[[:digit:]]\+$')"
+	if [ -d ${PKGDESTDIR}/opt/lib/python* ]; then
+		pycompile_version="$(find ${PKGDESTDIR}/opt/lib/python* -prune -type d | grep -o '[[:digit:]]\.[[:digit:]]\+$')"
 		if [ -z "${pycompile_module}" ]; then
-			pycompile_module="$(find ${PKGDESTDIR}/usr/lib/python*/site-packages* -mindepth 1 -maxdepth 1 '!' -name '*.egg-info' '!' -name '*.dist-info' '!' -name '*.so' '!' -name '*.pth' -printf '%f ')"
+			pycompile_module="$(find ${PKGDESTDIR}/opt/lib/python*/site-packages* -mindepth 1 -maxdepth 1 '!' -name '*.egg-info' '!' -name '*.dist-info' '!' -name '*.so' '!' -name '*.pth' -printf '%f ')"
 		fi
 	fi
 
@@ -302,7 +302,7 @@ _EOF
 	#
 	# Handle appdata metadata with AppStream
 	#
-	for f in ${PKGDESTDIR}/usr/share/appdata/*.xml ${PKGDESTDIR}/usr/share/app-info/*.xml ${PKGDESTDIR}/var/lib/app-info/*.xml ${PKGDESTDIR}/var/cache/app-info/*.xml; do
+	for f in ${PKGDESTDIR}/opt/share/appdata/*.xml ${PKGDESTDIR}/opt/share/app-info/*.xml ${PKGDESTDIR}/var/lib/app-info/*.xml ${PKGDESTDIR}/var/cache/app-info/*.xml; do
 		if [ -f "${f}" ]; then
 			_add_trigger appstream-cache
 			break
@@ -404,9 +404,9 @@ hook() {
 		msg_error "$pkgver: failed to write REMOVE metadata file!\n"
 
 	if [ -s ${msg_install} ]; then
-		install -m644 ${msg_install} ${PKGDESTDIR}/INSTALL.msg
+		install -m 644 ${msg_install} ${PKGDESTDIR}/INSTALL.msg
 	fi
 	if [ -s ${msg_remove} ]; then
-		install -m644 ${msg_remove} ${PKGDESTDIR}/REMOVE.msg
+		install -m 644 ${msg_remove} ${PKGDESTDIR}/REMOVE.msg
 	fi
 }

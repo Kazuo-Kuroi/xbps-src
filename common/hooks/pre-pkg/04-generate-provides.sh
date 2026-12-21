@@ -22,12 +22,15 @@ generate_python_provides() {
 }
 
 generate_pkgconfig_provides() {
-    find "${PKGDESTDIR}/usr/lib/pkgconfig" "${PKGDESTDIR}/usr/share/pkgconfig" -name '*.pc' -type f \
+    find "${PKGDESTDIR}/opt/lib/pkgconfig" "${PKGDESTDIR}/opt/share/pkgconfig" -name '*.pc' -type f \
         -exec pkg-config --print-provides {} \; 2>/dev/null | sed "s/^/pc:/; s/ =.*/-${version}_${revision}/" | sort -u
 }
 
 generate_cmd_provides() {
-    find -P "${PKGDESTDIR}/usr/bin" -maxdepth 1 -xtype f -printf "cmd:%f-${version}_${revision}\n" 2>/dev/null | sort -u
+    local f
+    for f in "${PKGDESTDIR}"/opt/bin/*; do
+        [ -f "$f" ] && echo "cmd:${f##*/}-${version}_${revision}"
+    done | sort -u
 }
 
 generate_alt_cmd_provides() {

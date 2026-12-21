@@ -7,5 +7,5 @@
 
 hook() {
 	[ -z "$CROSS_BUILD" ] && return
-	rm -f "${PKGDESTDIR}/usr/${XBPS_CROSS_TRIPLET}/usr"
+	rm -f "${PKGDESTDIR}/opt/${XBPS_CROSS_TRIPLET}/usr"
 }

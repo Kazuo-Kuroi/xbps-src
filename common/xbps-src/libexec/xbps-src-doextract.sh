@@ -1,4 +1,5 @@
-#!/bin/bash
+#!/usr/bin/zsh -f
+. "$XBPS_COMMONDIR/xbps-src/bash.zsh"
 #
 # vim: set ts=4 sw=4 et:
 #
@@ -70,6 +71,6 @@ fi
 # Run post-extract hooks
 run_pkg_hooks post-extract
 
-touch -f $XBPS_EXTRACT_DONE
+touch $XBPS_EXTRACT_DONE
 
 exit 0

@@ -2,7 +2,7 @@
 # only run this, if SOURCE_DATE_EPOCH isn't set.
 
 if [ -z "$XBPS_GIT_CMD" ]; then
-	if [ -z "$XBPS_USE_BUILD_MTIME" ] || [ -n "$XBPS_USE_GIT_REVS" ]; then
+	if [ -n "$XBPS_USE_GIT_REVS" ]; then
 		msg_error "BUG: environment/setup: XBPS_GIT_CMD is not set\n"
 	fi
 fi
@@ -14,7 +14,10 @@ elif [ -z "${SOURCE_DATE_EPOCH}" ]; then
 		msg_error "xbps-src's BUG: SOURCE_DATE_EPOCH is undefined\n"
 	fi
 	# check if the template is under version control:
-	if [ -n "$basepkg" -a -z "$($XBPS_GIT_CMD -C ${XBPS_SRCPKGDIR}/${basepkg} ls-files template)" ]; then
+	if [ -z "$XBPS_GIT_CMD" ]; then
+		[ -z "$basepkg" ] ||
+		    export SOURCE_DATE_EPOCH="$(stat_mtime ${XBPS_SRCPKGDIR}/${basepkg}/template)"
+	elif [ -n "$basepkg" -a -z "$($XBPS_GIT_CMD -C ${XBPS_SRCPKGDIR}/${basepkg} ls-files template)" ]; then
 		export SOURCE_DATE_EPOCH="$(stat_mtime ${XBPS_SRCPKGDIR}/${basepkg}/template)"
 	else
 		export SOURCE_DATE_EPOCH=$($XBPS_GIT_CMD -C ${XBPS_DISTDIR} cat-file commit HEAD |

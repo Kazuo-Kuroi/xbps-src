@@ -31,7 +31,7 @@ hook() {
 
 		mkdir -p ${destdir32}/usr/lib32
 		if [ -d ${PKGDESTDIR}/usr/lib ]; then
-			cp -a ${PKGDESTDIR}/usr/lib/* ${destdir32}/usr/lib32
+			cp -RpP ${PKGDESTDIR}/usr/lib/* ${destdir32}/usr/lib32
 		fi
 
 		# Only keep shared libs, static libs, and pkg-config files.
@@ -61,7 +61,7 @@ hook() {
 	elif [ "$lib32mode" = "full" ]; then
 		# Full 32bit mode; copy everything to new destdir.
 		mkdir -p ${destdir32}
-		cp -a ${PKGDESTDIR}/. ${destdir32}/
+		cp -RpP ${PKGDESTDIR}/. ${destdir32}/
 		# remove symlink
 		if [ -h ${destdir32}/usr/lib32 ]; then
 			rm ${destdir32}/usr/lib32
@@ -84,7 +84,7 @@ hook() {
 		echo "$pkgver: installing additional files: $f ..."
 		_targetdir=${destdir32}/${f%/*}/
 		mkdir -p ${_targetdir/\/usr\/lib/\/usr\/lib32}
-		cp -a ${PKGDESTDIR}/${f} ${_targetdir/\/usr\/lib/\/usr\/lib32}
+		cp -RpP ${PKGDESTDIR}/${f} ${_targetdir/\/usr\/lib/\/usr\/lib32}
 	done
 
 	# Additional symlinks to the native libdir.

@@ -83,6 +83,7 @@ show_eval_dep() {
         # ignore dependency on itself
         [[ $_dep == $sourcepkg ]] && return
     fi
+    base_provides "$_dep" && return
     if [ ! -f $XBPS_SRCPKGDIR/$_dep/template ]; then
         msg_error "$pkgver: dependency '$_dep' does not exist!\n"
     fi

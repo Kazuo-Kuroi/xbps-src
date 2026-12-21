@@ -2,8 +2,8 @@
 #
 # This hook executes the following tasks:
 #   - Looks on non -devel packages for files that should be in the -devel package
-#   - Searches for solinks (.so) and archives (.a) on usr/lib
-#   - Searches for executables in usr/bin that end with -config and a respective manpage
+#   - Searches for solinks (.so) and archives (.a) on opt/lib
+#   - Searches for executables in opt/bin that end with -config and a respective manpage
 
 hook() {
     local solink archive
@@ -18,67 +18,67 @@ hook() {
 
     for f in $(find $PKGDESTDIR -type d); do
         case "${f#$PKGDESTDIR}" in
-            /usr/include)
-                msg_warn "usr/include should be in -devel package\n"
+            /opt/include)
+                msg_warn "opt/include should be in -devel package\n"
                 ;;
-            /usr/share/pkgconfig)
-                msg_warn "usr/share/pkgconfig should be in -devel package\n"
+            /opt/share/pkgconfig)
+                msg_warn "opt/share/pkgconfig should be in -devel package\n"
                 ;;
-            /usr/lib/pkgconfig)
-                msg_warn "usr/lib/pkgconfig should be in -devel package\n"
+            /opt/lib/pkgconfig)
+                msg_warn "opt/lib/pkgconfig should be in -devel package\n"
                 ;;
-            /usr/share/vala)
-                msg_warn "usr/share/vala should be in -devel package\n"
+            /opt/share/vala)
+                msg_warn "opt/share/vala should be in -devel package\n"
                 ;;
-            /usr/share/gir-1.0)
-                msg_warn "usr/share/gir-1.0 should be in -devel package\n"
+            /opt/share/gir-1.0)
+                msg_warn "opt/share/gir-1.0 should be in -devel package\n"
                 ;;
-            /usr/share/man/man3)
-                msg_warn "usr/share/man/man3 should be in -devel package\n"
+            /opt/share/man/man3)
+                msg_warn "opt/share/man/man3 should be in -devel package\n"
                 ;;
-            /usr/share/aclocal)
-                msg_warn "usr/share/aclocal should be in -devel package\n"
+            /opt/share/aclocal)
+                msg_warn "opt/share/aclocal should be in -devel package\n"
                 ;;
-            /usr/share/cmake)
-                msg_warn "usr/share/cmake should be in -devel package\n"
+            /opt/share/cmake)
+                msg_warn "opt/share/cmake should be in -devel package\n"
                 ;;
-            /usr/lib/cmake)
-                msg_warn "usr/lib/cmake should be in -devel package\n"
+            /opt/lib/cmake)
+                msg_warn "opt/lib/cmake should be in -devel package\n"
                 ;;
-            /usr/share/gtk-doc)
-                msg_warn "usr/share/gtk-doc should be in -devel package\n"
+            /opt/share/gtk-doc)
+                msg_warn "opt/share/gtk-doc should be in -devel package\n"
                 ;;
-            /usr/lib/qt5/mkspecs)
-                msg_warn "usr/lib/qt5/mkspecs should be in -devel package\n"
+            /opt/lib/qt5/mkspecs)
+                msg_warn "opt/lib/qt5/mkspecs should be in -devel package\n"
                 ;;
         esac
     done
 
-    if [ -n "$(find $PKGDESTDIR/usr/lib -maxdepth 1 -type l -iname '*.so' 2>/dev/null)" ]; then
+    if [ -n "$(find $PKGDESTDIR/opt/lib -maxdepth 1 -type l -iname '*.so' 2>/dev/null)" ]; then
         solink=1
     fi
 
-    if [ -n "$(find $PKGDESTDIR/usr/lib -maxdepth 1 -type f -iname '*.a' 2>/dev/null)" ]; then
+    if [ -n "$(find $PKGDESTDIR/opt/lib -maxdepth 1 -type f -iname '*.a' 2>/dev/null)" ]; then
         archive=1
     fi
 
-    if [ -d $PKGDESTDIR/usr/bin ]; then
-        for x in $(find $PKGDESTDIR/usr/bin -type f -executable -iname '*-config'); do
+    if [ -d $PKGDESTDIR/opt/bin ]; then
+        for x in $(find $PKGDESTDIR/opt/bin -type f -iname '*-config'); do
             msg_warn "${x#$PKGDESTDIR\/} should be in -devel package\n"
         done
     fi
 
-    if [ -d $PKGDESTDIR/usr/man/man1 ]; then
-        for m in $(find $PKGDESTDIR/usr/man/man1 -type f -iname '*-config.1'); do
+    if [ -d $PKGDESTDIR/opt/man/man1 ]; then
+        for m in $(find $PKGDESTDIR/opt/man/man1 -type f -iname '*-config.1'); do
             msg_warn "${m#$PKGDESTDIR\/} should be in -devel package\n"
         done
     fi
 
     if [ -n "$solink" ]; then
-        msg_warn "usr/lib/*.so should be in -devel package\n"
+        msg_warn "opt/lib/*.so should be in -devel package\n"
     fi
 
     if [ -n "$archive" ]; then
-        msg_warn "usr/lib/*.a should be in -devel package\n"
+        msg_warn "opt/lib/*.a should be in -devel package\n"
     fi
 }

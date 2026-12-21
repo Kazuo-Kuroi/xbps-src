@@ -4,7 +4,7 @@
 do_configure() {
 	: ${configure_script:=./configure}
 
-	export lt_cv_sys_lib_dlsearch_path_spec="/usr/lib64 /usr/lib32 /usr/lib /lib /usr/local/lib"
+	export lt_cv_sys_lib_dlsearch_path_spec="/usr/lib64 /opt/lib"
 	${configure_script} ${configure_args}
 }
 
@@ -12,7 +12,7 @@ do_build() {
 	: ${make_cmd:=make}
 	: ${make_verbose:=V=1}
 
-	export lt_cv_sys_lib_dlsearch_path_spec="/usr/lib64 /usr/lib32 /usr/lib /lib /usr/local/lib"
+	export lt_cv_sys_lib_dlsearch_path_spec="/usr/lib64 /opt/lib"
 	${make_cmd} ${makejobs} ${XBPS_VERBOSE+${make_verbose}} ${make_build_args} ${make_build_target}
 }
 

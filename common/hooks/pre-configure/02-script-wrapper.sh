@@ -163,7 +163,8 @@ install_wrappers() {
 	for f in ${XBPS_COMMONDIR}/wrappers/*.sh; do
 		fname=${f##*/}
 		fname=${fname%.sh}
-		install -p -m0755 ${f} ${XBPS_WRAPPERDIR}/${fname}
+		cp -f ${f} ${XBPS_WRAPPERDIR}/${fname}
+		chmod 755 ${XBPS_WRAPPERDIR}/${fname}
 	done
 }
 

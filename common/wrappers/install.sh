@@ -1,44 +1,73 @@
-#!/bin/bash
+#!/bin/sh
 # install-wrapper - run install(1), but never strip or chown
-set -e
-
-# taken from install (GNU coreutils) 8.23
-opts='bcCdDg:m:o:psS:t:TvZ'
-longopts='backup::,compare,directory,group:,mode:,owner:,preserve-timestamps,\
-strip:,strip-program:,suffix:,target-directory:,no-target-directory,verbose,\
-preserve-context,context::,help,version'
-
-parsed="$(getopt -o "$opts" --long "$longopts" -n 'install-wrapper' -- "$@")"
-eval set -- "$parsed"
-
-iopts=()
-while :; do
+#
+# Belka: install(1) there takes each option by itself and has no -D, so
+# what GNU install takes is taken apart here.
+mode= dir= parents= target= notarget=
+while [ $# -gt 0 ]; do
 	case "$1" in
-	-s|--strip)
-		echo "install-wrapper: overriding call to strip(1)." 1>&2
-		iopts+=("$1" --strip-program=true)
-		shift;;
-	--strip-program)
-		echo "install-wrapper: dropping strip program '$2'." 1>&2
-		shift 2;;
-	-g|--group|-o|--owner)
-		echo "install-wrapper: dropping option $1 $2." 1>&2
-		shift 2;;
-	-b|-c|-C|--compare|-d|--directory|-D|-p|--preserve-timestamps|\
-	-T|--no-target-directory|-v|--verbose|--preserve-context|-Z|\
-	--help|--version)
-		iopts+=("$1")
-		shift;;
-	-m|--mode|-S|--suffix|-t|--target-directory|--backup|--context)
-		iopts+=("$1" "$2")
-		shift 2;;
-	--)
-		shift
-		break;;
-	*)
-		echo 'cant happen, report a bug' 1>&2
-		exit 111;;
+	--)			shift; break ;;
+	--strip|--compare|--preserve-timestamps|--verbose|--strip-program=*) ;;
+	--owner|--group|--strip-program)	shift ;;
+	--owner=*|--group=*)	;;
+	--directory)		dir=1 ;;
+	--mode)			mode=$2; shift ;;
+	--mode=*)		mode=${1#*=} ;;
+	--target-directory)	target=$2; shift ;;
+	--target-directory=*)	target=${1#*=} ;;
+	--no-target-directory)	notarget=1 ;;
+	--*)	echo "install-wrapper: $1: unknown option" >&2; exit 1 ;;
+	-?*)
+		word=${1#-}
+		while [ -n "$word" ]; do
+			rest=${word#?}
+			opt=${word%"$rest"}
+			word=$rest
+			case "$opt" in
+			b|c|C|p|s|v|Z)	continue ;;
+			d)		dir=1; continue ;;
+			D)		parents=1; continue ;;
+			T)		notarget=1; continue ;;
+			g|m|o|S|t)	;;
+			*)	echo "install-wrapper: -$opt: unknown option" >&2
+				exit 1 ;;
+			esac
+			[ -n "$word" ] || { word=$2; shift; }
+			case "$opt" in
+			m)	mode=$word ;;
+			t)	target=$word ;;
+			esac
+			word=
+		done ;;
+	*)	break ;;
 	esac
+	shift
 done
 
-exec /usr/bin/install "${iopts[@]}" -- "$@"
+if [ -n "$dir" ]; then
+	for d; do
+		mkdir -p "$d" && chmod "${mode:-755}" "$d" || exit 1
+	done
+	exit 0
+fi
+if [ -z "$target" ]; then
+	[ $# -ge 2 ] || { echo "install-wrapper: no destination" >&2; exit 1; }
+	for last; do :; done
+	if [ $# -eq 2 ] && { [ -n "$notarget" ] || [ ! -d "$last" ]; }; then
+		[ -z "$parents" ] || case "$last" in
+		*/*)	mkdir -p "${last%/*}" || exit 1 ;;
+		esac
+		rm -f "$last" && cp "$1" "$last" && chmod "${mode:-755}" "$last"
+		exit
+	fi
+	target=$last
+elif [ -n "$parents" ]; then
+	mkdir -p "$target" || exit 1
+fi
+[ -d "$target" ] || { echo "install-wrapper: $target: not a directory" >&2; exit 1; }
+for f; do
+	# With no -t, the directory is the last of them.
+	[ "$f" = "$target" ] && [ -n "$last" ] && break
+	to=$target/${f##*/}
+	rm -f "$to" && cp "$f" "$to" && chmod "${mode:-755}" "$to" || exit 1
+done

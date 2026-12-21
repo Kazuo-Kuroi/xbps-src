@@ -1,4 +1,5 @@
-#!/bin/bash
+#!/usr/bin/zsh -f
+. "$XBPS_COMMONDIR/xbps-src/bash.zsh"
 #
 # vim: set ts=4 sw=4 et:
 #
@@ -33,6 +34,6 @@ done
 
 run_step build optional
 
-touch -f $XBPS_BUILD_DONE
+touch $XBPS_BUILD_DONE
 
 exit 0

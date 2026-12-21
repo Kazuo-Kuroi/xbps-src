@@ -7,7 +7,7 @@ hook() {
 		return 0
 	fi
 	for d in bin lib libexec share; do
-		for f in $PKGDESTDIR/usr/$d/* $PKGDESTDIR/usr/$d/**/*; do
+		for f in $PKGDESTDIR/opt/$d/* $PKGDESTDIR/opt/$d/**/*; do
 			case "$(file -bi "$f")" in
 			text/*) if grep -q -e "$XBPS_CROSS_BASE" \
 					   -e "$XBPS_WRAPPERDIR" "$f"; then

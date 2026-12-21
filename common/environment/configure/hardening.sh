@@ -1,5 +1,15 @@
-# Enable as-needed by default.
-LDFLAGS="-Wl,--as-needed ${LDFLAGS}"
+# Belka: illumos ld's as-needed, and where packages' libraries are.
+LDFLAGS="-Wl,-z,ignore -Wl,-R/opt/lib ${LDFLAGS}"
+
+# The link-editor strips what it links: GNU strip damages its programs
+# and shared libraries, so the strip hook leaves those alone.
+if [ -z "$nostrip$nostrip_files$XBPS_DEBUG_PKGS" ]; then
+	LDFLAGS="-Wl,-s ${LDFLAGS}"
+fi
+
+# Programs are not position-independent on Belka, whose compilers do not
+# default to it: no flag says so, as -no-pie would undo a -shared.
+nopie=yes
 
 if [ -z "$nopie" ]; then
 	# Our compilers use --enable-default-pie and --enable-default-ssp,
@@ -23,8 +33,7 @@ if [ -z "$nopie" ]; then
 		LDFLAGS="-Wl,-z,relro -Wl,-z,now ${LDFLAGS}"
 	fi
 else
-	CFLAGS="-fno-PIE ${CFLAGS}"
-	CXXFLAGS="-fno-PIE ${CXXFLAGS}"
-	FFLAGS="-fno-PIE ${FFLAGS}"
-	LDFLAGS="-no-pie ${LDFLAGS}"
+	CFLAGS="-fstack-clash-protection ${CFLAGS}"
+	CXXFLAGS="-fstack-clash-protection ${CXXFLAGS}"
+	LDFLAGS="-Wl,-z,now ${LDFLAGS}"
 fi

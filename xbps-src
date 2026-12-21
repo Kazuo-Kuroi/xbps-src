@@ -1,4 +1,5 @@
-#!/bin/bash
+#!/usr/bin/zsh -f
+. "${0%/*}/common/xbps-src/bash.zsh"
 # vim: set ts=4 sw=4 et:
 
 print_cross_targets() {
@@ -202,7 +203,7 @@ $(print_cross_targets)
     Absolute path to a directory to be bind mounted at <masterdir>/host.
     The host directory stores binary packages, sources and package dependencies
     downloaded from remote repositories.
-    If unset defaults to void-packages/hostdir.
+    If unset defaults to void-packages-build/hostdir.
 
 -h  Usage output.
 
@@ -217,7 +218,7 @@ $(print_cross_targets)
 -m  <masterdir>
     Absolute path to a directory to be used as masterdir.
     The masterdir is the main directory to build/store/compile packages.
-    If unset defaults to void-packages/masterdir-<host>.
+    If unset defaults to void-packages-build/masterdir-<host>.
 
 -N  Disable use of remote repositories to resolve dependencies.
 
@@ -455,7 +456,7 @@ readonly REQHOST_UTILS_BOOTSTRAP="file objdump find make gawk bash sed gcc g++ g
 
 # Required utilities in host.
 readonly REQHOST_UTILS="xbps-install xbps-query xbps-rindex xbps-uhelper \
-    xbps-reconfigure xbps-remove xbps-create xbps-uchroot xbps-uunshare"
+    xbps-reconfigure xbps-remove xbps-create xbps-checkvers xbps-digest"
 
 check_reqhost_utils
 
@@ -554,8 +555,9 @@ if [ -z "$IN_CHROOT" ]; then
     [ -n "$XBPS_ARG_HOSTDIR" ] && XBPS_HOSTDIR="$XBPS_ARG_HOSTDIR"
 
     # Sanitize masterdir/hostdir once set for real (resolve links)
-    export XBPS_MASTERDIR="$(readlink -f $XBPS_MASTERDIR 2>/dev/null)"
-    export XBPS_HOSTDIR="$(readlink -f $XBPS_HOSTDIR 2>/dev/null)"
+    [ -z "$XBPS_MASTERDIR" ] || XBPS_MASTERDIR="$(readlink -f $XBPS_MASTERDIR 2>/dev/null)"
+    [ -z "$XBPS_HOSTDIR" ] || XBPS_HOSTDIR="$(readlink -f $XBPS_HOSTDIR 2>/dev/null)"
+    export XBPS_MASTERDIR XBPS_HOSTDIR
 fi
 
 # Forbid root unless XBPS_ALLOW_CHROOT_BREAKOUT is set
@@ -572,7 +574,9 @@ if [ "$XBPS_CHROOT_CMD" = ethereal ]; then
 elif [ -n "$XBPS_ARG_MASTERDIR" ]; then
     : # Don't mess with masterdir in argv
 else
-    : "${XBPS_MASTERDIR:=$XBPS_DISTDIR/masterdir-$XBPS_MACHINE}"
+    # Belka: beside the package tree, not in it: the build root shows the
+    # tree, and a loopback mount cannot show a directory inside itself.
+    : "${XBPS_MASTERDIR:=$XBPS_DISTDIR-build/masterdir-$XBPS_MACHINE}"
     # but use $XBPS_DISTDIR/masterdir if it exists and the new style doesn't
     if [ ! -d "${XBPS_MASTERDIR}" ] && [ -r "${XBPS_DISTDIR}/masterdir/.xbps_chroot_init" ] \
         && [ "$(cat "${XBPS_DISTDIR}/masterdir/.xbps_chroot_init")" = "$XBPS_MACHINE" ]; then
@@ -581,8 +585,8 @@ else
 fi
 [ ! -d "$XBPS_MASTERDIR" ] && mkdir -p "$XBPS_MASTERDIR"
 
-# if XBPS_HOSTDIR unset, defaults to $XBPS_DISTDIR/hostdir.
-: ${XBPS_HOSTDIR:=$XBPS_DISTDIR/hostdir}
+# if XBPS_HOSTDIR unset, defaults to $XBPS_DISTDIR-build/hostdir.
+: ${XBPS_HOSTDIR:=$XBPS_DISTDIR-build/hostdir}
 [ ! -d $XBPS_HOSTDIR ] && mkdir -p $XBPS_HOSTDIR
 
 if [ -d "$XBPS_MASTERDIR" -a ! -w "$XBPS_MASTERDIR" ]; then
@@ -594,7 +598,7 @@ fi
 XBPS_GIT_CMD="$(PATH="/usr/libexec/chroot-git:$PATH:$XBPS_MASTERDIR/usr/libexec/chroot-git" command -v git 2>/dev/null)"
 if [ -n "$XBPS_GIT_CMD" ]; then
     export XBPS_GIT_CMD
-elif [ -z "$XBPS_USE_BUILD_MTIME" ] || [ "$XBPS_USE_GIT_REVS" ]; then
+elif [ "$XBPS_USE_GIT_REVS" ]; then
     echo "neither chroot-git or git are available in your system!" 1>&2
     exit 1
 else
@@ -699,8 +703,8 @@ if [ "$IN_CHROOT" ]; then
     readonly XBPS_BUILDDIR=/builddir
 else
     readonly XBPS_UHELPER_CMD="xbps-uhelper -r $XBPS_MASTERDIR"
-    readonly XBPS_INSTALL_CMD="xbps-install -c $XBPS_HOSTDIR/repocache-$XBPS_MACHINE -r $XBPS_MASTERDIR -C etc/xbps.d"
-    readonly XBPS_QUERY_CMD="xbps-query -c $XBPS_HOSTDIR/repocache-$XBPS_MACHINE -r $XBPS_MASTERDIR -C etc/xbps.d"
+    readonly XBPS_INSTALL_CMD="xbps-install -c $XBPS_HOSTDIR/repocache-$XBPS_MACHINE -r $XBPS_MASTERDIR -C etc/opt/xbps.d"
+    readonly XBPS_QUERY_CMD="xbps-query -c $XBPS_HOSTDIR/repocache-$XBPS_MACHINE -r $XBPS_MASTERDIR -C etc/opt/xbps.d"
     readonly XBPS_RECONFIGURE_CMD="xbps-reconfigure -r $XBPS_MASTERDIR"
     readonly XBPS_REMOVE_CMD="xbps-remove -r $XBPS_MASTERDIR"
     readonly XBPS_CHECKVERS_CMD="xbps-checkvers -r $XBPS_MASTERDIR"
@@ -1003,7 +1007,7 @@ case "$XBPS_TARGET" in
                     nodebug) print_var="$nodebug ";;
                 esac # the space at the end of each is essential for unset vars
                 if [ -n "$print_var" ]; then
-                        printf "%s\n" "$(printf "${print_var% }" | tr -t '\n\r' ' ')"
+                        printf "%s\n" "$(printf "${print_var% }" | tr '\n\r' '  ')"
                 fi # The trailing space gets stripped before printing anyway
         done
         ;;
