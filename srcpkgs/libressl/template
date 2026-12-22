@@ -1,0 +1,39 @@
+# Template file for 'libressl'
+# Belka: LibreSSL, OpenBSD's TLS library, is Belka's in place of Void's
+# OpenSSL; Void's own template, removed in 2021, was the start. Into
+# /opt, with its configuration in /etc/opt/ssl. configure does not know
+# Belka and builds as for an unknown system, taking getentropy and
+# arc4random from libc; a patch gives getprogname the program's name.
+# Its cert.pem is left to ca-certificates.
+pkgname=libressl
+version=4.4.1
+revision=1
+build_style=gnu-configure
+configure_args="--with-openssldir=/etc/opt/ssl"
+short_desc="Version of the TLS/crypto stack forked from OpenSSL"
+maintainer="Orphaned <orphan@voidlinux.org>"
+license="OpenSSL, ISC"
+homepage="https://www.libressl.org/"
+changelog="https://raw.githubusercontent.com/libressl/portable/master/ChangeLog"
+distfiles="https://cdn.openbsd.org/pub/OpenBSD/LibreSSL/libressl-${version}.tar.gz"
+checksum=290cdf1b53c086255dc302f118b98602a444e9ae6d11e9bfdd8c9b1b60aa3a22
+conf_files="/etc/opt/ssl/openssl.cnf /etc/opt/ssl/x509v3.cnf"
+depends="ca-certificates"
+CFLAGS="-D_DEFAULT_SOURCE -D_GNU_SOURCE"
+
+post_install() {
+	rm -f ${DESTDIR}/etc/opt/ssl/cert.pem
+	vlicense COPYING
+}
+
+libressl-devel_package() {
+	depends="${sourcepkg}>=${version}_${revision}"
+	short_desc+=" - development files"
+	pkg_install() {
+		vmove opt/include
+		vmove opt/lib/pkgconfig
+		vmove "opt/lib/*.a"
+		vmove "opt/lib/*.so"
+		vmove opt/share/man/man3
+	}
+}

@@ -3,12 +3,16 @@
 autoconf
 automake
 bzip2
+ca-certificates
 cmake
 cscope
+curl
 expat
+git
 gm4
 libedit
 libevent
+libressl
 libtool
 lowdown
 lua54

@@ -1,0 +1,17 @@
+--- a/crypto/compat/getprogname_unimpl.c	2026-12-22 15:17:33.680187775 -0500
++++ b/crypto/compat/getprogname_unimpl.c	2026-12-22 15:17:39.579280636 -0500
+@@ -1,7 +1,14 @@
+ #include <stdlib.h>
++#ifdef __belka__
++#include <errno.h>	/* Belka: program_invocation_short_name */
++#endif
+ 
+ const char *
+ getprogname(void)
+ {
++#ifdef __belka__
++	return program_invocation_short_name;
++#else
+ 	return "?";
++#endif
+ }
