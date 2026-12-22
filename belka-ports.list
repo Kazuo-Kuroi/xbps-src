@@ -3,6 +3,7 @@
 autoconf
 automake
 bzip2
+cmake
 expat
 gm4
 libedit
