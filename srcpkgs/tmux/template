@@ -1,6 +1,5 @@
 # Template file for 'tmux'
 # Belka: into /opt, with the base's curses and terminfo; no utempter.
-# Not in belka-ports.list: tmux needs a UTF-8 locale, which Belka lacks.
 # Void's patch and autoreconf are for cross builds, and are left out.
 pkgname=tmux
 version=3.8

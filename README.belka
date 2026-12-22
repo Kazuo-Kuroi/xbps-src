@@ -70,9 +70,8 @@ What differs from Void's:
 - GNU info pages are installed, but no directory of them is kept: the
   base has no install-info.
 
-Not done: tmux, whose template builds but which needs a UTF-8 locale
-(see Belka's decisions, "Ports, phase 3"); cross-building, 32-bit
-packages, checks that need Python, and fetching over https (xbps-fetch has no TLS: put the file in
+Not done: cross-building, 32-bit packages, checks that need Python,
+and fetching over https (xbps-fetch has no TLS: put the file in
 hostdir/sources/NAME-VERSION, where its checksum is checked as ever).
 
 Void's GitHub workflows (.github/workflows) are removed: they build and

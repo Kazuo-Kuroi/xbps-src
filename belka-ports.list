@@ -21,5 +21,6 @@ pcre2
 perl
 sqlite
 tcl
+tmux
 vim
 zlib
