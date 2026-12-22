@@ -1,0 +1,21 @@
+Belka: shared libraries and load, with gcc and illumos ld.
+
+--- a/unix/configure	2026-12-21 17:57:20.110456082 -0500
++++ b/unix/configure	2026-12-21 17:57:20.126453522 -0500
+@@ -6880,6 +6880,16 @@
+ 	    CC_SEARCH_FLAGS=""
+ 	    LD_SEARCH_FLAGS=""
+ 	    ;;
++	Belka-*)
++	    # gcc with illumos ld: a program exports its symbols by itself.
++	    SHLIB_CFLAGS="-fPIC"
++	    SHLIB_SUFFIX=".so"
++	    SHLIB_LD='${CC} ${CFLAGS} ${LDFLAGS} -shared'
++	    DL_OBJS="tclLoadDl.o"
++	    DL_LIBS=""
++	    CC_SEARCH_FLAGS=""
++	    LD_SEARCH_FLAGS=""
++	    ;;
+ 	Haiku*)
+ 	    LDFLAGS="$LDFLAGS -Wl,--export-dynamic"
+ 	    SHLIB_CFLAGS="-fPIC"

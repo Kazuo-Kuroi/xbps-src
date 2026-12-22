@@ -3,8 +3,9 @@ pkgname=autoconf
 version=2.73
 revision=1
 build_style=gnu-configure
-hostmakedepends="perl m4 help2man"
-depends="virtual?awk m4 perl"
+hostmakedepends="perl gm4"
+depends="gm4 perl"
+configure_args="M4=/opt/bin/gm4"
 short_desc="Generates automatic source code configuration scripts"
 maintainer="Enno Boland <gottox@voidlinux.org>"
 license="GPL-2.0-or-later, GPL-3.0-or-later"

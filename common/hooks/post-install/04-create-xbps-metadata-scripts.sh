@@ -131,8 +131,10 @@ _EOF
 	fi
 	#
 	# Handle GNU Info files.
+	# Belka: the base has no install-info and no info-files trigger; the
+	# pages are installed, but no directory of them is kept.
 	#
-	if [ -d "${PKGDESTDIR}/opt/share/info" ]; then
+	if false && [ -d "${PKGDESTDIR}/opt/share/info" ]; then
 		unset info_files
 		for f in $(find ${PKGDESTDIR}/opt/share/info -type f); do
 			j=$(echo $f|sed -e "$fpattern")

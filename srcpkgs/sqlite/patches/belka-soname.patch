@@ -1,0 +1,38 @@
+Belka: autosetup knows the system, whose link editor is illumos ld: -h
+names a shared library, -R gives the run path, and programs export
+their symbols already.
+
+diff -ruN a/autosetup/cc-shared.tcl b/autosetup/cc-shared.tcl
+--- a/autosetup/cc-shared.tcl	2026-12-21 20:24:04.863593653 -0500
++++ b/autosetup/cc-shared.tcl	2026-12-21 20:24:13.006372416 -0500
+@@ -89,6 +89,14 @@
+ 			define SH_SOPREFIX -Wl,-h,
+ 		}
+ 	}
++	*-*-belka* {
++		# Belka: gcc with the illumos link editor. Programs export their
++		# symbols already, and -R sets the run path.
++		define SH_LINKFLAGS ""
++		define SH_LINKRPATH "-Wl,-R,%s"
++		define SH_SOPREFIX -Wl,-h,
++		define STRIPLIBFLAGS ""
++	}
+ 	*-*-hpux* {
+ 		define SHOBJ_CFLAGS +z
+ 		define SHOBJ_LDFLAGS -b
+diff -ruN a/autosetup/proj.tcl b/autosetup/proj.tcl
+--- a/autosetup/proj.tcl	2026-12-21 20:24:04.861493652 -0500
++++ b/autosetup/proj.tcl	2026-12-21 20:24:13.006623085 -0500
+@@ -1195,6 +1195,12 @@
+ # name here (which shows up in the "checking..." output).
+ #
+ proc proj-check-soname {{libname "libfoo.so.0"}} {
++  if {[string match *-belka* [get-define host]]} {
++    # Belka: illumos ld takes -h, and only for a shared library, so a
++    # program linked to try it fails.
++    define LDFLAGS_SONAME_PREFIX "-Wl,-h,"
++    return 1
++  }
+   cc-with {-link 1} {
+     if {[cc-check-flags "-Wl,-soname,${libname}"]} {
+       define LDFLAGS_SONAME_PREFIX "-Wl,-soname,"

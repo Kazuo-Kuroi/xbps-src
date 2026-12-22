@@ -1,0 +1,17 @@
+Belka: gnulib asks a libc with POSIX.1-2024's getlocalename_l for the name
+of a locale object, rather than its internals.
+
+--- a/lib/getlocalename_l-unsafe.c	2026-12-21 18:02:22.351939942 -0500
++++ b/lib/getlocalename_l-unsafe.c	2026-12-21 18:02:22.364633058 -0500
+@@ -658,6 +658,11 @@
+       };
+       const char *name = ((struct __locale_t *) locale)->mb_cur_max == 4 ? "C.UTF-8" : "C";
+       return (struct string_with_storage) { name, STORAGE_INDEFINITE };
++#elif HAVE_GETLOCALENAME_L
++      /* Belka, and any libc with POSIX.1-2024's getlocalename_l.  */
++# undef getlocalename_l
++      const char *name = getlocalename_l (category, locale);
++      return (struct string_with_storage) { name, STORAGE_OBJECT };
+ #else
+  #error "Please port gnulib getlocalename_l-unsafe.c to your platform! Report this to bug-gnulib."
+ #endif

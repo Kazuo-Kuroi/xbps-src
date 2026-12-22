@@ -1,0 +1,140 @@
+Belka: its link editor is illumos ld, so for libtool Belka is as Solaris,
+but -R goes to the linker through gcc, which does not know it.
+
+--- a/m4/libtool.m4	2026-12-21 17:36:22.420814737 -0500
++++ b/m4/libtool.m4	2026-12-21 17:36:37.462965974 -0500
+@@ -3004,7 +3004,7 @@
+   dynamic_linker=no
+   ;;
+ 
+-solaris*)
++belka* | solaris*)
+   version_type=linux # correct to gnu/linux during the next big refactor
+   need_lib_prefix=no
+   need_version=no
+@@ -3600,7 +3600,7 @@
+   lt_cv_deplibs_check_method=pass_all
+   ;;
+ 
+-solaris*)
++belka* | solaris*)
+   lt_cv_deplibs_check_method=pass_all
+   ;;
+ 
+@@ -3950,7 +3950,7 @@
+ osf*)
+   symcode='[[BCDEGQRST]]'
+   ;;
+-solaris*)
++belka* | solaris*)
+   symcode='[[BDRT]]'
+   ;;
+ sco3.2v5*)
+@@ -4474,7 +4474,7 @@
+ 	;;
+       psos*)
+ 	;;
+-      solaris*)
++      belka* | solaris*)
+ 	case $cc_basename in
+ 	  CC* | sunCC*)
+ 	    # Sun C++ 4.2, 5.x and Centerline C++
+@@ -4810,7 +4810,7 @@
+       _LT_TAGVAR(lt_prog_compiler_static, $1)='-non_shared'
+       ;;
+ 
+-    solaris*)
++    belka* | solaris*)
+       _LT_TAGVAR(lt_prog_compiler_pic, $1)='-KPIC'
+       _LT_TAGVAR(lt_prog_compiler_static, $1)='-Bstatic'
+       case $cc_basename in
+@@ -5283,7 +5283,7 @@
+       fi
+       ;;
+ 
+-    solaris*)
++    belka* | solaris*)
+       if $LD -v 2>&1 | $GREP 'BFD 2\.8' > /dev/null; then
+ 	_LT_TAGVAR(ld_shlibs, $1)=no
+ 	cat <<_LT_EOF 1>&2
+@@ -5657,7 +5657,7 @@
+     # extra space).
+     freebsd2.2*)
+       _LT_TAGVAR(archive_cmds, $1)='$LD -Bshareable -o $lib $libobjs $deplibs $linker_flags /usr/lib/c++rt0.o'
+-      _LT_TAGVAR(hardcode_libdir_flag_spec, $1)='-R$libdir'
++      _LT_TAGVAR(hardcode_libdir_flag_spec, $1)='$wl-R$libdir'
+       _LT_TAGVAR(hardcode_direct, $1)=yes
+       _LT_TAGVAR(hardcode_shlibpath_var, $1)=no
+       ;;
+@@ -5673,7 +5673,7 @@
+     # FreeBSD 3 and greater uses gcc -shared to do shared libraries.
+     freebsd* | dragonfly* | midnightbsd*)
+       _LT_TAGVAR(archive_cmds, $1)='$CC -shared $pic_flag -o $lib $libobjs $deplibs $compiler_flags'
+-      _LT_TAGVAR(hardcode_libdir_flag_spec, $1)='-R$libdir'
++      _LT_TAGVAR(hardcode_libdir_flag_spec, $1)='$wl-R$libdir'
+       _LT_TAGVAR(hardcode_direct, $1)=yes
+       _LT_TAGVAR(hardcode_shlibpath_var, $1)=no
+       ;;
+@@ -5821,7 +5821,7 @@
+       else
+ 	_LT_TAGVAR(archive_cmds, $1)='$LD -shared -o $lib $libobjs $deplibs $linker_flags'      # ELF
+       fi
+-      _LT_TAGVAR(hardcode_libdir_flag_spec, $1)='-R$libdir'
++      _LT_TAGVAR(hardcode_libdir_flag_spec, $1)='$wl-R$libdir'
+       _LT_TAGVAR(hardcode_direct, $1)=yes
+       _LT_TAGVAR(hardcode_shlibpath_var, $1)=no
+       ;;
+@@ -5916,7 +5916,7 @@
+       _LT_TAGVAR(hardcode_libdir_separator, $1)=:
+       ;;
+ 
+-    solaris*)
++    belka* | solaris*)
+       _LT_TAGVAR(no_undefined_flag, $1)=' -z defs'
+       if test yes = "$GCC"; then
+ 	wlarc='$wl'
+@@ -5939,7 +5939,7 @@
+ 	  ;;
+ 	esac
+       fi
+-      _LT_TAGVAR(hardcode_libdir_flag_spec, $1)='-R$libdir'
++      _LT_TAGVAR(hardcode_libdir_flag_spec, $1)='$wl-R$libdir'
+       _LT_TAGVAR(hardcode_shlibpath_var, $1)=no
+       case $host_os in
+       solaris2.[[0-5]] | solaris2.[[0-5]].*) ;;
+@@ -7072,7 +7072,7 @@
+ 	      _LT_TAGVAR(no_undefined_flag, $1)=' -zdefs'
+ 	      _LT_TAGVAR(archive_cmds, $1)='$CC -G$allow_undefined_flag -h$soname -o $lib $predep_objects $libobjs $deplibs $postdep_objects $compiler_flags'
+ 	      _LT_TAGVAR(archive_expsym_cmds, $1)='$CC -G$allow_undefined_flag -h$soname -o $lib $predep_objects $libobjs $deplibs $postdep_objects $compiler_flags $wl-retain-symbols-file $wl$export_symbols'
+-	      _LT_TAGVAR(hardcode_libdir_flag_spec, $1)='-R$libdir'
++	      _LT_TAGVAR(hardcode_libdir_flag_spec, $1)='$wl-R$libdir'
+ 	      _LT_TAGVAR(whole_archive_flag_spec, $1)='$wl--whole-archive`new_convenience=; for conv in $convenience\"\"; do test -z \"$conv\" || new_convenience=\"$new_convenience,$conv\"; done; func_echo_all \"$new_convenience\"` $wl--no-whole-archive'
+ 	      _LT_TAGVAR(compiler_needs_object, $1)=yes
+ 
+@@ -7119,7 +7119,7 @@
+         if echo __ELF__ | $CC -E - | $GREP __ELF__ >/dev/null; then
+ 	  _LT_TAGVAR(archive_cmds, $1)='$LD -Bshareable  -o $lib $predep_objects $libobjs $deplibs $postdep_objects $linker_flags'
+ 	  wlarc=
+-	  _LT_TAGVAR(hardcode_libdir_flag_spec, $1)='-R$libdir'
++	  _LT_TAGVAR(hardcode_libdir_flag_spec, $1)='$wl-R$libdir'
+ 	  _LT_TAGVAR(hardcode_direct, $1)=yes
+ 	  _LT_TAGVAR(hardcode_shlibpath_var, $1)=no
+ 	fi
+@@ -7256,7 +7256,7 @@
+         esac
+         ;;
+ 
+-      solaris*)
++      belka* | solaris*)
+         case $cc_basename in
+           CC* | sunCC*)
+ 	    # Sun C++ 4.2, 5.x and Centerline C++
+@@ -7266,7 +7266,7 @@
+ 	    _LT_TAGVAR(archive_expsym_cmds, $1)='echo "{ global:" > $lib.exp~cat $export_symbols | $SED -e "s/\(.*\)/\1;/" >> $lib.exp~echo "local: *; };" >> $lib.exp~
+               $CC -G$allow_undefined_flag $wl-M $wl$lib.exp -h$soname -o $lib $predep_objects $libobjs $deplibs $postdep_objects $compiler_flags~$RM $lib.exp'
+ 
+-	    _LT_TAGVAR(hardcode_libdir_flag_spec, $1)='-R$libdir'
++	    _LT_TAGVAR(hardcode_libdir_flag_spec, $1)='$wl-R$libdir'
+ 	    _LT_TAGVAR(hardcode_shlibpath_var, $1)=no
+ 	    case $host_os in
+ 	      solaris2.[[0-5]] | solaris2.[[0-5]].*) ;;

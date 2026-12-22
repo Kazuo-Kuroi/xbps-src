@@ -1,9 +1,16 @@
 # The packages of Belka's repository: templates ported to Belka, one to a
 # line. xbps-src builds what each needs first, so the order is free.
+autoconf
+automake
 bzip2
 expat
+gm4
 libedit
+libtool
 lowdown
 lua54
 pcre2
+perl
+sqlite
+tcl
 zlib

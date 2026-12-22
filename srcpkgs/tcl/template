@@ -1,4 +1,5 @@
 # Template file for 'tcl'
+# Belka: into /opt; its configure knows Belka (patches/belka.patch).
 pkgname=tcl
 version=8.6.18
 revision=1
@@ -32,7 +33,7 @@ do_check() {
 
 do_install() {
 	make INSTALL_ROOT=${DESTDIR} install install-private-headers
-	ln -s tclsh8.6 ${DESTDIR}/usr/bin/tclsh
+	ln -s tclsh8.6 ${DESTDIR}/opt/bin/tclsh
 	vlicense ../license.terms LICENSE
 }
 
@@ -40,10 +41,10 @@ tcl-devel_package() {
 	depends="tcl>=${version}_${revision}"
 	short_desc+=" - development files"
 	pkg_install() {
-		vmove usr/lib/tclConfig.sh
-		vmove usr/include
-		vmove usr/lib/pkgconfig
-		vmove usr/share/man/man3
-		vmove "usr/lib/*.a"
+		vmove opt/lib/tclConfig.sh
+		vmove opt/include
+		vmove opt/lib/pkgconfig
+		vmove opt/share/man/man3
+		vmove "opt/lib/*.a"
 	}
 }

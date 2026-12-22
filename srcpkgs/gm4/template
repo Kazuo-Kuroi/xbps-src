@@ -1,0 +1,16 @@
+# Template file for 'gm4'
+# Belka: GNU m4 as gm4, beside the base's m4.
+pkgname=gm4
+version=1.4.21
+revision=1
+build_style=gnu-configure
+configure_args="--enable-changeword --enable-threads --program-prefix=g"
+short_desc="GNU version of UNIX m4 macro language processor"
+maintainer="Enno Boland <gottox@voidlinux.org>"
+license="GPL-3.0-or-later"
+homepage="https://www.gnu.org/software/m4/"
+distfiles="${GNU_SITE}/m4/m4-${version}.tar.xz"
+checksum=f25c6ab51548a73a75558742fb031e0625d6485fe5f9155949d6486a2408ab66
+
+# The info file is in ISO 8859-1, and makeinfo is not to run.
+export MAKEINFO=:

@@ -1,0 +1,169 @@
+Belka: CMake knows the system: its linker is illumos ld, as on Solaris,
+and its bundled libuv uses the portable poll(2) loop. Its libraries ask
+for the C library's extensions as on Linux.
+
+diff -ruN a/bootstrap b/bootstrap
+--- a/bootstrap	2026-12-21 20:01:39.987950351 -0500
++++ b/bootstrap	2026-12-21 20:01:40.001403116 -0500
+@@ -1788,6 +1788,9 @@
+       uv_c_flags="${uv_c_flags} -D__EXTENSIONS__ -D_XOPEN_SOURCE=600"
+       libs="${libs} -lkstat -lnsl -lsendfile -lsocket -lrt"
+       ;;
++    *Belka*)
++      uv_c_flags="${uv_c_flags} -D_DEFAULT_SOURCE"
++      ;;
+     *QNX*)
+       uv_c_flags="${uv_c_flags} -D_XOPEN_SOURCE=700"
+       libs="${libs} -lsocket"
+diff -ruN a/Modules/Platform/Belka.cmake b/Modules/Platform/Belka.cmake
+--- a/Modules/Platform/Belka.cmake	1969-12-31 19:00:00.000000000 -0500
++++ b/Modules/Platform/Belka.cmake	2026-12-21 17:59:50.253124014 -0500
+@@ -0,0 +1,12 @@
++# Belka: gcc with the illumos link editor, libraries in /usr/lib64, and
++# ports under /opt.
++include(Platform/UnixPaths)
++
++list(APPEND CMAKE_SYSTEM_PREFIX_PATH /opt)
++set_property(GLOBAL PROPERTY FIND_LIBRARY_USE_LIB64_PATHS TRUE)
++set(CMAKE_DL_LIBS "")
++
++# As on Solaris: the linker wants the -L path to hold the libraries that
++# the ones named need, and links a library with no soname by its path.
++set(CMAKE_LINK_DEPENDENT_LIBRARY_DIRS 1)
++set(CMAKE_PLATFORM_USES_PATH_WHEN_NO_SONAME 1)
+diff -ruN a/Modules/Platform/Belka-GNU-C.cmake b/Modules/Platform/Belka-GNU-C.cmake
+--- a/Modules/Platform/Belka-GNU-C.cmake	1969-12-31 19:00:00.000000000 -0500
++++ b/Modules/Platform/Belka-GNU-C.cmake	2026-12-21 17:59:50.253124014 -0500
+@@ -0,0 +1,2 @@
++include(Platform/SunOS-GNU)
++__sunos_compiler_gnu(C)
+diff -ruN a/Modules/Platform/Belka-GNU-CXX.cmake b/Modules/Platform/Belka-GNU-CXX.cmake
+--- a/Modules/Platform/Belka-GNU-CXX.cmake	1969-12-31 19:00:00.000000000 -0500
++++ b/Modules/Platform/Belka-GNU-CXX.cmake	2026-12-21 17:59:50.253124014 -0500
+@@ -0,0 +1,2 @@
++include(Platform/SunOS-GNU)
++__sunos_compiler_gnu(CXX)
+diff -ruN a/Utilities/cmcurl/CMakeLists.txt b/Utilities/cmcurl/CMakeLists.txt
+--- a/Utilities/cmcurl/CMakeLists.txt	2026-12-21 22:31:58.463219758 -0500
++++ b/Utilities/cmcurl/CMakeLists.txt	2026-12-21 22:31:58.467219740 -0500
+@@ -146,7 +146,7 @@
+ if(CMAKE_SYSTEM_NAME MATCHES "^(AIX|OS400)$")
+   add_definitions(-D_ALL_SOURCE)
+ endif()
+-if(CMAKE_SYSTEM_NAME MATCHES "^(Linux)$")
++if(CMAKE_SYSTEM_NAME MATCHES "^(Linux|Belka)$")
+   add_definitions(-D_DEFAULT_SOURCE -D_BSD_SOURCE)
+ endif()
+ if(CMAKE_SYSTEM_NAME MATCHES "^(SunOS)$")
+diff -ruN a/Utilities/cmexpat/CMakeLists.txt b/Utilities/cmexpat/CMakeLists.txt
+--- a/Utilities/cmexpat/CMakeLists.txt	2026-12-21 22:31:58.477219696 -0500
++++ b/Utilities/cmexpat/CMakeLists.txt	2026-12-21 22:31:58.481434369 -0500
+@@ -7,7 +7,7 @@
+ ENDIF()
+ 
+ # Activate POSIX APIs.
+-if(CMAKE_SYSTEM_NAME MATCHES "^(Linux)$")
++if(CMAKE_SYSTEM_NAME MATCHES "^(Linux|Belka)$")
+   add_definitions(-D_DEFAULT_SOURCE -D_BSD_SOURCE)
+   string(APPEND CMAKE_REQUIRED_DEFINITIONS " -D_DEFAULT_SOURCE -D_BSD_SOURCE")
+ elseif(CMAKE_SYSTEM_NAME STREQUAL "SunOS")
+diff -ruN a/Utilities/cmlibarchive/CMakeLists.txt b/Utilities/cmlibarchive/CMakeLists.txt
+--- a/Utilities/cmlibarchive/CMakeLists.txt	2026-12-21 22:31:58.470219727 -0500
++++ b/Utilities/cmlibarchive/CMakeLists.txt	2026-12-21 22:31:58.474349007 -0500
+@@ -126,7 +126,7 @@
+ ENDIF()
+ 
+ # Activate POSIX APIs.
+-if(CMAKE_SYSTEM_NAME MATCHES "^(Linux)$")
++if(CMAKE_SYSTEM_NAME MATCHES "^(Linux|Belka)$")
+   add_definitions(-D_DEFAULT_SOURCE -D_BSD_SOURCE)
+   string(APPEND CMAKE_REQUIRED_DEFINITIONS " -D_DEFAULT_SOURCE -D_BSD_SOURCE")
+ endif()
+diff -ruN a/Utilities/cmlibuv/CMakeLists.txt b/Utilities/cmlibuv/CMakeLists.txt
+--- a/Utilities/cmlibuv/CMakeLists.txt	2026-12-21 17:59:50.248702930 -0500
++++ b/Utilities/cmlibuv/CMakeLists.txt	2026-12-21 20:01:50.137866008 -0500
+@@ -319,6 +319,22 @@
+     )
+ endif()
+ 
++if(CMAKE_SYSTEM_NAME STREQUAL "Belka")
++  list(APPEND uv_headers
++    include/uv/posix.h
++    )
++  list(APPEND uv_defines
++    _DEFAULT_SOURCE
++    _XOPEN_SOURCE=700
++    )
++  list(APPEND uv_sources
++    src/unix/posix-hrtime.c
++    src/unix/posix-poll.c
++    src/unix/no-fsevents.c
++    src/unix/no-proctitle.c
++    )
++endif()
++
+ if(CMAKE_SYSTEM_NAME STREQUAL "QNX")
+   list(APPEND uv_headers
+     include/uv/posix.h
+diff -ruN a/Utilities/cmlibuv/include/uv/unix.h b/Utilities/cmlibuv/include/uv/unix.h
+--- a/Utilities/cmlibuv/include/uv/unix.h	2026-12-21 17:59:50.249702925 -0500
++++ b/Utilities/cmlibuv/include/uv/unix.h	2026-12-21 17:59:50.263807686 -0500
+@@ -73,6 +73,7 @@
+       defined(__MSYS__)   || \
+       defined(__HAIKU__)  || \
+       defined(__QNX__)    || \
++      defined(__belka__)  || \
+       defined(__GNU__)
+ # include "posix.h"
+ #endif
+diff -ruN a/Utilities/cmlibuv/src/unix/fs.c b/Utilities/cmlibuv/src/unix/fs.c
+--- a/Utilities/cmlibuv/src/unix/fs.c	2026-12-21 19:38:52.661079733 -0500
++++ b/Utilities/cmlibuv/src/unix/fs.c	2026-12-21 19:38:52.689973626 -0500
+@@ -74,6 +74,7 @@
+ # include <sys/param.h>
+ # include <sys/mount.h>
+ #elif defined(__sun)      || \
++      defined(__belka__)  || \
+       defined(__MVS__)    || \
+       defined(__NetBSD__) || \
+       defined(__HAIKU__)  || \
+@@ -721,6 +722,7 @@
+ static int uv__fs_statfs(uv_fs_t* req) {
+   uv_statfs_t* stat_fs;
+ #if defined(__sun)      || \
++    defined(__belka__)  || \
+     defined(__MVS__)    || \
+     defined(__NetBSD__) || \
+     defined(__HAIKU__)  || \
+@@ -742,6 +744,7 @@
+   }
+ 
+ #if defined(__sun)        || \
++    defined(__belka__)    || \
+     defined(__MVS__)      || \
+     defined(__OpenBSD__)  || \
+     defined(__NetBSD__)   || \
+diff -ruN a/Utilities/cmlibuv/src/unix/process.c b/Utilities/cmlibuv/src/unix/process.c
+--- a/Utilities/cmlibuv/src/unix/process.c	2026-12-21 20:23:47.837795592 -0500
++++ b/Utilities/cmlibuv/src/unix/process.c	2026-12-21 20:23:47.851301434 -0500
+@@ -73,6 +73,7 @@
+ #endif
+ 
+ #if defined(__linux__) || \
++    defined(__belka__) || \
+     defined(__GNU__)
+ # include <grp.h>
+ #endif
+diff -ruN a/Utilities/cmlibuv/src/unix/tcp.c b/Utilities/cmlibuv/src/unix/tcp.c
+--- a/Utilities/cmlibuv/src/unix/tcp.c	2026-12-21 20:48:30.331089821 -0500
++++ b/Utilities/cmlibuv/src/unix/tcp.c	2026-12-21 20:48:30.344247870 -0500
+@@ -33,6 +33,9 @@
+ #if defined(CMAKE_BOOTSTRAP) && defined(__sun__)
+ #  define SUNOS_NO_IFADDRS
+ #endif
++#if defined(__belka__)
++#  define SUNOS_NO_IFADDRS  /* Belka has no getifaddrs */
++#endif
+ 
+ /* ifaddrs is not implemented on AIX and IBM i PASE */
+ #if !defined(_AIX) && !defined(SUNOS_NO_IFADDRS)
