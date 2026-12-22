@@ -1,11 +1,12 @@
 # Template file for 'mg'
+# Belka: into /opt, with the base's curses and terminfo and without libbsd
+# (patches/belka.patch, files/). Void's ncurses.patch is left out.
 pkgname=mg
 version=20260719
 revision=1
 build_style=gnu-makefile
-make_install_args="mandir=/usr/share/man"
+make_install_args="mandir=/opt/share/man"
 hostmakedepends="pkg-config"
-makedepends="libbsd-devel ncurses-devel"
 short_desc="Micro GNU/emacs"
 maintainer="Orphaned <orphan@voidlinux.org>"
 license="Public Domain"
@@ -14,4 +15,12 @@ changelog="https://github.com/hboetes/mg/releases"
 distfiles="https://github.com/hboetes/mg/archive/${version}.tar.gz"
 checksum=8ca736b1e57d9681e7921d37b9cf0282e3098e2929ed37384400c78dae54762d
 
-CFLAGS="-DTCSASOFT=0"
+CFLAGS="-DTCSASOFT=0 -Ibelka-include"
+
+pre_build() {
+	# libc has no <sys/tree.h>, the BSDs' red-black trees (Void's
+	# musl-legacy-compat has them), nor fparseln(), NetBSD's.
+	mkdir -p belka-include/sys
+	cp ${FILESDIR}/tree.h belka-include/sys/
+	cp ${FILESDIR}/fparseln.c ${FILESDIR}/fparseln.h .
+}

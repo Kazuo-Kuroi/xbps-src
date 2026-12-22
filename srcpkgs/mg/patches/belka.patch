@@ -1,0 +1,68 @@
+diff -ru a/compat.h b/compat.h
+--- a/compat.h	2026-12-22 10:02:39.708967810 -0500
++++ b/compat.h	2026-12-22 10:02:39.718308839 -0500
+@@ -1,10 +1,24 @@
+-#ifdef __FreeBSD__
++#if defined(__FreeBSD__) || defined(__belka__)
+ void *recallocarray(void *, size_t, size_t, size_t);
+ #endif
+ 
+ /* REG_STARTEND is not available in musl libc. This stub allows compilation but
+  * regex searches will not honor start offsets, causing forward search to find
+  * matches before the cursor position. */
++/* Belka's <sys/queue.h> is glibc's, without the _SAFE loops. */
++#ifndef SLIST_FOREACH_SAFE
++#define SLIST_FOREACH_SAFE(var, head, field, tvar)			\
++	for ((var) = SLIST_FIRST(head);					\
++	    (var) && ((tvar) = SLIST_NEXT(var, field), 1);		\
++	    (var) = (tvar))
++#endif
++#ifndef TAILQ_FOREACH_SAFE
++#define TAILQ_FOREACH_SAFE(var, head, field, tvar)			\
++	for ((var) = TAILQ_FIRST(head);					\
++	    (var) && ((tvar) = TAILQ_NEXT(var, field), 1);		\
++	    (var) = (tvar))
++#endif
++
+ #ifndef REG_STARTEND
+ #define REG_STARTEND 0
+ #endif
+diff -ru a/GNUmakefile b/GNUmakefile
+--- a/GNUmakefile	2026-12-22 09:39:58.182801439 -0500
++++ b/GNUmakefile	2026-12-22 10:50:47.864958227 -0500
+@@ -32,6 +32,10 @@
+ else ifeq ($(UNAME),NetBSD)
+   BSD_CPPFLAGS:= -DHAVE_UTIL_H -D_OPENBSD_SOURCE -I/usr/pkg/include/ncurses -I/usr/pkg/include
+   BSD_LIBS:=     -lutil -lbsd
++else ifeq ($(UNAME),Belka)
++  BSD_CPPFLAGS:= -DHAVE_PTY_H
++  BSD_LIBS:=	 -lutil
++  OBJS+=         recallocarray.o fparseln.o
+ else
+   BSD_CPPFLAGS:= $(shell $(PKG_CONFIG) --cflags libbsd-overlay) -DHAVE_PTY_H
+   BSD_LIBS:=	 $(shell $(PKG_CONFIG) --libs libbsd-overlay) -lutil
+@@ -44,7 +48,11 @@
+   $(error You probably need to install "libbsd-dev" or "libbsd-devel" or something like that.)
+ endif
+ 
+-CURSES_LIBS:= $(shell $(PKG_CONFIG) --libs ncurses)
++ifeq ($(UNAME),Belka)
++  CURSES_LIBS:= $(shell $(PKG_CONFIG) --libs curses)
++else
++  CURSES_LIBS:= $(shell $(PKG_CONFIG) --libs ncurses)
++endif
+ ifeq ($(CURSES_LIBS),)
+   $(error You probably need to install "libncurses5-dev" or "libncurses6-devel" or something like that.)
+ endif
+diff -ru a/tags.c b/tags.c
+--- a/tags.c	2026-12-22 10:50:35.502629901 -0500
++++ b/tags.c	2026-12-22 10:50:35.512922328 -0500
+@@ -20,6 +20,8 @@
+ #include <unistd.h>
+ #if defined(LIBBSD_OVERLAY) || defined(__FreeBSD__) || defined(__DragonFly__) || defined(__GLIBC__)
+ #  include <libutil.h>
++#elif defined(__belka__)
++#include "fparseln.h"
+ #else
+ #include <util.h>
+ #endif

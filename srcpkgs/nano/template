@@ -1,11 +1,12 @@
 # Template file for 'nano'
+# Belka: into /opt, with the base's curses and libmagic; no translations.
+# nano calls terminfo itself, so it links it too.
 pkgname=nano
 version=9.3
 revision=1
 build_style=gnu-configure
-configure_args="--enable-utf8"
-hostmakedepends="pkg-config groff"
-makedepends="file-devel ncurses-devel"
+configure_args="--enable-utf8 --disable-nls LIBS=-lterminfo"
+hostmakedepends="pkg-config"
 short_desc="GNU nano text editor"
 maintainer="0x5c <dev@0x5c.io>"
 license="GPL-3.0-or-later"

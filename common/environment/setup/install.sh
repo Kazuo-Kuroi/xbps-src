@@ -266,9 +266,9 @@ _vmkdir() {
 
 _vcompletion() {
 	local file="$1" shell="$2" cmd="${3:-${pkgname}}"
-	local _bash_completion_dir=usr/share/bash-completion/completions/
-	local _fish_completion_dir=usr/share/fish/vendor_completions.d/
-	local _zsh_completion_dir=usr/share/zsh/site-functions/
+	local _bash_completion_dir=opt/share/bash-completion/completions/
+	local _fish_completion_dir=opt/share/fish/vendor_completions.d/
+	local _zsh_completion_dir=opt/share/zsh/site-functions/
 
 	if [ $# -lt 2 ]; then
 		msg_red "$pkgver: vcompletion: 2 arguments expected: <file> <shell>\n"

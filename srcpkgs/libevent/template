@@ -1,9 +1,11 @@
 # Template file for 'libevent'
+# Belka: into /opt; no OpenSSL until there is a TLS library, and no
+# event_rpcgen.py, as there is no Python.
 pkgname=libevent
 version=2.1.13
 revision=1
 build_style=gnu-configure
-makedepends="openssl-devel"
+configure_args="--disable-openssl --disable-samples"
 checkdepends="iana-etc"
 short_desc="Abstract asynchronous event notification library"
 maintainer="Orphaned <orphan@voidlinux.org>"
@@ -11,9 +13,10 @@ license="BSD-3-Clause"
 homepage="https://libevent.org/"
 distfiles="https://github.com/libevent/libevent/releases/download/release-${version}-stable/libevent-${version}-stable.tar.gz"
 checksum=f7e9383b8c0baa81b687e5b5eecc01beefaf1b19b64151d95ed61647fe7a315c
-python_version=3
 
 post_install() {
+	rm -f ${DESTDIR}/opt/bin/event_rpcgen.py
+	rmdir ${DESTDIR}/opt/bin 2>/dev/null || :
 	vlicense LICENSE
 }
 
@@ -21,10 +24,9 @@ libevent-devel_package() {
 	depends="${makedepends} ${sourcepkg}>=${version}_${revision}"
 	short_desc+=" - development files"
 	pkg_install() {
-		vmove usr/bin
-		vmove usr/include
-		vmove usr/lib/pkgconfig
-		vmove "usr/lib/*.a"
-		vmove "usr/lib/*.so"
+		vmove opt/include
+		vmove opt/lib/pkgconfig
+		vmove "opt/lib/*.a"
+		vmove "opt/lib/*.so"
 	}
 }

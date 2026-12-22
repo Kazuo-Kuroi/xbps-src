@@ -40,6 +40,13 @@ What differs from Void's:
   no shared libraries.
 - curses is the base's, NetBSD's: -lcurses, with -lterminfo for terminfo
   and termcap. readline is libedit, <editline/readline.h> and -ledit.
+  It has the wide character functions, and pkg-config knows it as
+  "curses": a package that asks for ncursesw or ncurses is told -lcurses.
+  A program that calls terminfo itself links -lterminfo too, as ld lets
+  it take nothing from a library it reaches only through another.
+- libc has no <sys/tree.h>, fts(3), fparseln or fgetln, and its
+  <sys/queue.h> is glibc's, without the _SAFE loops. mg brings its own;
+  musl-fts is fts for those that need it.
 - cc links a program only if every symbol it uses is defined, but a
   shared library may take some from the program that loads it, as a
   module for Lua or Perl does. Programs export their symbols by
@@ -63,9 +70,9 @@ What differs from Void's:
 - GNU info pages are installed, but no directory of them is kept: the
   base has no install-info.
 
-Not done: CMake, whose template builds but whose cmake fails at once
-(see Belka's decisions, "Ports, phase 2"); cross-building, 32-bit packages, checks that need Python, and
-fetching over https (xbps-fetch has no TLS: put the file in
+Not done: tmux, whose template builds but which needs a UTF-8 locale
+(see Belka's decisions, "Ports, phase 3"); cross-building, 32-bit
+packages, checks that need Python, and fetching over https (xbps-fetch has no TLS: put the file in
 hostdir/sources/NAME-VERSION, where its checksum is checked as ever).
 
 Void's GitHub workflows (.github/workflows) are removed: they build and

@@ -5,6 +5,6 @@ set backspace=indent,eol,start
 set history=50
 set ruler
 
-if filereadable("/etc/vimrc.local")
-  source /etc/vimrc.local
+if filereadable("/etc/opt/vimrc.local")
+  source /etc/opt/vimrc.local
 endif
