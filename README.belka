@@ -67,6 +67,9 @@ What differs from Void's:
 - libc shows BSD and GNU extensions only when asked (_DEFAULT_SOURCE
   and the like), where glibc shows them unasked. A build that asks for
   them on Linux alone should ask on Belka too.
+- A package with manual pages in /opt/share/man runs the base's
+  makewhatis there after it is installed and removed, so apropos finds
+  them (common/hooks/post-install/04-create-xbps-metadata-scripts.sh).
 - GNU info pages are installed, but no directory of them is kept: the
   base has no install-info.
 

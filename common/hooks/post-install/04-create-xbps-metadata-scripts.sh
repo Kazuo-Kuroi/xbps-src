@@ -16,6 +16,7 @@ process_metadata_scripts() {
 	local fpattern="s|${PKGDESTDIR}||g;s|^\./$||g;/^$/d"
 	local targets= f= _f= info_files= home= shell= descr= groups=
 	local found= triggers_found= _icondirs= _schemas= _mods= _tmpfiles=
+	local _mandb=
 
 	case "$action" in
 		install) ;;
@@ -355,7 +356,23 @@ _EOF
 		echo >> $tmpf
 	fi
 
-	if [ -z "$triggers" -a ! -f "$action_file" ]; then
+	#
+	# Belka: a package with pages in /opt/share/man brings that
+	# directory's index (for apropos) up to date with the base's
+	# makewhatis, after it is installed and after it is removed. Not a
+	# trigger: the base has no xbps-triggers.
+	#
+	if [ -d "${PKGDESTDIR}/opt/share/man" ]; then
+		_mandb=1
+		cat >> $tmpf <<'_EOF'
+if [ "${ACTION}" = post ] && [ -x usr/bin/makewhatis ] && [ -d opt/share/man ]; then
+	usr/bin/makewhatis opt/share/man || :
+fi
+
+_EOF
+	fi
+
+	if [ -z "$triggers" -a ! -f "$action_file" -a -z "$_mandb" ]; then
 		rm -f $tmpf
 		return 0
 	fi
