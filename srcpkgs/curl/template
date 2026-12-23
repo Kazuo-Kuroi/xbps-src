@@ -1,13 +1,13 @@
 # Template file for 'curl'
-# Belka: into /opt, over LibreSSL and zlib, with ca-certificates' bundle.
-# None of what is not ported: no HTTP/2 (nghttp2), brotli, zstd, libpsl,
-# libidn2, libssh2, GSSAPI, LDAP or HTTP/3.
+# Belka: into /opt, over LibreSSL, zlib and nghttp2 (HTTP/2), with
+# ca-certificates' bundle. None of what is not ported: no brotli, zstd,
+# libpsl, libidn2, libssh2, GSSAPI, LDAP or HTTP/3.
 pkgname=curl
 version=8.24.0
 revision=1
 build_style=gnu-configure
 configure_args="ac_cv_sizeof_off_t=8 --enable-threaded-resolver --enable-ipv6
- --with-openssl --with-zlib --without-nghttp2 --without-brotli --without-zstd
+ --with-openssl --with-zlib --with-nghttp2 --without-brotli --without-zstd
  --without-libpsl --without-libidn2 --without-libssh2 --without-gssapi
  --disable-ldap --disable-ldaps --without-nghttp3 --without-ngtcp2
  --with-ca-bundle=/etc/opt/ssl/cert.pem --without-ca-path
@@ -15,7 +15,7 @@ configure_args="ac_cv_sizeof_off_t=8 --enable-threaded-resolver --enable-ipv6
  --with-fish-functions-dir=/opt/share/fish/vendor_completions.d
  ac_cv_path_NROFF=/usr/bin/mandoc"
 hostmakedepends="perl pkg-config"
-makedepends="libressl-devel zlib-devel"
+makedepends="libressl-devel zlib-devel nghttp2-devel"
 depends="ca-certificates"
 short_desc="Client that groks URLs"
 maintainer="Orphaned <orphan@voidlinux.org>"

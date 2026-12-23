@@ -1,25 +1,24 @@
 # Template file for 'nghttp2'
+# Belka: the library alone, into /opt, for curl's HTTP/2: none of the
+# programs (nghttp, nghttpd, nghttpx, h2load), which need C++, libev,
+# c-ares and more, and no Python or HTTP/3.
 pkgname=nghttp2
 version=1.70.0
 revision=1
 build_style=gnu-configure
-# build system errors out if python isn't available
-configure_args="--disable-python-bindings --enable-http3"
+configure_args="--enable-lib-only --disable-python-bindings"
 hostmakedepends="pkg-config"
-makedepends="zlib-devel openssl-devel libevent-devel jansson-devel
- libev-devel c-ares-devel ngtcp2-devel nghttp3-devel"
-checkdepends="libcppunit-devel"
 short_desc="HTTP/2 C Library"
-maintainer="skmpz <dem.procopiou@gmail.com>"
+maintainer="Orphaned <orphan@voidlinux.org>"
 license="MIT"
 homepage="https://nghttp2.org"
 changelog="https://github.com/nghttp2/nghttp2/releases"
 distfiles="https://github.com/nghttp2/nghttp2/releases/download/v${version}/nghttp2-${version}.tar.xz"
 checksum=e05cb1388eaca3830aded4ccf20044b6e1ac1a61411dcca11b0437c4285c8bc2
-python_version=3
 
 post_install() {
-	rm -rf ${DESTDIR}/usr/share/man
+	rm -rf ${DESTDIR}/opt/share/man ${DESTDIR}/opt/share/nghttp2
+	rmdir ${DESTDIR}/opt/share 2>/dev/null || :
 	vlicense COPYING
 }
 
@@ -27,9 +26,9 @@ nghttp2-devel_package() {
 	depends="${sourcepkg}>=${version}_${revision}"
 	short_desc+=" - development files"
 	pkg_install() {
-		vmove usr/include
-		vmove "usr/lib/*.a"
-		vmove "usr/lib/*.so"
-		vmove usr/lib/pkgconfig
+		vmove opt/include
+		vmove "opt/lib/*.a"
+		vmove "opt/lib/*.so"
+		vmove opt/lib/pkgconfig
 	}
 }
