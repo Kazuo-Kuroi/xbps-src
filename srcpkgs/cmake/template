@@ -3,7 +3,7 @@
 # (no TLS for now), and no Qt or curses dialogs or Sphinx manuals.
 pkgname=cmake
 version=4.5.1
-revision=1
+revision=2
 build_style=configure
 configure_script=./bootstrap
 configure_args="--prefix=/opt --parallel=${XBPS_MAKEJOBS:-1} --no-system-libs
