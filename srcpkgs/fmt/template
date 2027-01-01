@@ -1,4 +1,5 @@
 # Template file for 'fmt'
+# Belka: into /opt; a C++ library on the base's shared libstdc++.
 pkgname=fmt
 version=12.2.1
 revision=1
@@ -9,7 +10,7 @@ maintainer="skmpz <dem.procopiou@gmail.com>"
 license="MIT WITH fmt-exception"
 homepage="https://github.com/fmtlib/fmt"
 changelog="https://raw.githubusercontent.com/fmtlib/fmt/refs/heads/main/ChangeLog.md"
-distfiles="https://github.com/fmtlib/fmt/archive/${version}.tar.gz"
+distfiles="https://github.com/fmtlib/fmt/archive/${version}.tar.gz>fmt-${version}.tar.gz"
 checksum=449374d74f31b67796dece454d59b93e6f1538efcce0e9ac78000c98142c139e
 
 post_install() {
@@ -20,10 +21,9 @@ fmt-devel_package() {
 	depends="fmt-${version}_${revision}"
 	short_desc+=" - development files"
 	pkg_install() {
-		vmove usr/include
-		vmove usr/lib/cmake
-		vmove usr/lib/pkgconfig
-		vmove "usr/lib/*.so"
-		vmove "usr/lib/*.a"
+		vmove opt/include
+		vmove opt/lib/cmake
+		vmove opt/lib/pkgconfig
+		vmove "opt/lib/*.so"
 	}
 }

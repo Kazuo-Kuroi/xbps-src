@@ -1,16 +1,24 @@
 # Template file for 'ruby'
+# Belka: into /opt, with LibreSSL; no YJIT or ZJIT (Rust), no documents
+# (rdoc's take long and need nothing Belka lacks, but are left out), and
+# none of Void's per-architecture settings: x86_64's coroutines. libc
+# has malloc_usable_size but no <malloc.h> to declare it, so Ruby counts
+# its memory itself. The base's GMP is the compiler's, static and not
+# position-independent, so libruby can't take it: Ruby's own bignums.
 _ruby_abiver=3.4.0
 
 pkgname=ruby
 version=3.4.13
-revision=2
+revision=1
 build_style=gnu-configure
 configure_args="--enable-shared --disable-rpath --enable-pie
- PKG_CONFIG=/usr/bin/pkg-config"
+ --disable-install-doc --disable-yjit --disable-zjit
+ --with-coroutine=amd64 --without-gmp PKG_CONFIG=/usr/bin/pkg-config
+ ac_cv_func_malloc_usable_size=no
+ LIBPATHENV=LD_LIBRARY_PATH PRELOADENV=LD_PRELOAD"
 make_build_args="all capi"
-hostmakedepends="bison cargo groff pkg-config"
-makedepends="gdbm-devel libffi-devel libyaml-devel openssl-devel pango-devel
- readline-devel zlib-devel"
+hostmakedepends="pkg-config"
+makedepends="libffi-devel libyaml-devel libressl-devel zlib-devel"
 short_desc="Ruby programming language"
 homepage="https://www.ruby-lang.org/en/"
 maintainer="Leah Neukirchen <leah@vuxu.org>"
@@ -18,90 +26,50 @@ license="Ruby, BSD-2-Clause"
 distfiles="https://cache.ruby-lang.org/pub/ruby/${version%.*}/${pkgname}-${version}.tar.xz"
 checksum=6474dff9c02ea685fc44877a4807a27366bf109b176dad182108bb8c96d09589
 
-if [ "$XBPS_TARGET_LIBC" = "glibc" ]; then
-	makedepends+=" libxcrypt-devel"
-fi
-
-case "$XBPS_TARGET_MACHINE" in
-	*-musl)	# Broken on the builders but successfully built locally
-		# As a workaround disable all docs
-		configure_args+=" --disable-install-doc"
-		;;
-	*)
-		hostmakedepends+=" doxygen graphviz"
-		configure_args+=" DOXYGEN=/usr/bin/doxygen DOT=/usr/bin/dot"
-		;;
-esac
-
-case "$XBPS_TARGET_MACHINE" in
-	arm*-musl) # Default is ucontext
-		configure_args+=" --with-coroutine=arm32"
-		;;
-	ppc64*) # Default is ucontext on BE, but ppc64le really just means ELFv2
-		configure_args+=" --with-coroutine=ppc64le"
-		;;
-	mips*-musl|ppc*-musl)
-		_need_libucontext=yes
-		makedepends+=" libucontext-devel"
-		configure_args+=" LIBS=-lucontext"
-		;;
-esac
-
-if [ "$CROSS_BUILD" ]; then
-	hostmakedepends+=" ruby"
-fi
-
 post_patch() {
-	[ "$XBPS_TARGET_LIBC" = "glibc" ] && return 0
-
-	echo "Patching out using binary gems for non-glibc..."
 	patch -sNp1 -i ${FILESDIR}/rubygems-avoid-platform-specific-gems.patch
-}
-
-pre_configure() {
-	case "$XBPS_TARGET_MACHINE" in
-		ppc64le*) ;;
-		ppc*)
-			# Random segfaults otherwise
-			export CFLAGS; CFLAGS+=" -Os"
-			;;
-	esac
+	# Belka links shared libraries as Solaris does (illumos ld): take
+	# Solaris's case for the link command, as configure leaves an OS it
+	# does not know to bare ld, and Linux's for libruby's names
+	# (libruby.so.3.4, as Void's shlibs have it; ld takes -soname).
+	awk '{ l[NR] = $0 } END {
+		for (i = 1; i <= NR; i++) {
+			if (l[i] ~ /^  solaris\*\) :$/)
+				for (j = i + 1; j <= i + 5; j++)
+					if (l[j] ~ /LDSHARED=.\$\(CC\) -shared/) {
+						l[i] = "  belka* | solaris*) :"
+						break
+					}
+			if (l[i] ~ /^  linux\* \| gnu\* \| k\*bsd\*-gnu \| atheos\*/)
+				sub(/^  linux\*/, "  belka* | linux*", l[i])
+			print l[i]
+		}
+	}' configure > configure.new
+	[ $(grep -c "belka\* | solaris" configure.new) = 1 ] &&
+	    [ $(grep -c "belka\* | linux" configure.new) = 1 ] ||
+		msg_error "ruby: configure's Solaris and Linux cases not found\n"
+	chmod 755 configure.new
+	mv configure.new configure
+	# AF_PACKET is in Belka's headers (Linux's socket ABI), its
+	# <netpacket/packet.h> is not.
+	vsed -i -e 's/^#ifdef AF_PACKET$/#if defined(AF_PACKET) \&\& defined(HAVE_NETPACKET_PACKET_H)/' \
+	    ext/socket/socket.c
 }
 
 post_install() {
-	# Remove references to the cross compiler
-	if [ "$CROSS_BUILD" ]; then
-		vsed -e "s,${XBPS_CROSS_TRIPLET}-,,g" -i ${DESTDIR}/usr/lib/ruby/${_ruby_abiver}/*/rbconfig.rb
-	fi
 	# Replace reference to the install(1) wrapper
 	vsed -e "s,${XBPS_WRAPPERDIR},/usr/bin,g" -i \
-		${DESTDIR}/usr/lib/ruby/${_ruby_abiver}/*/rbconfig.rb
+		${DESTDIR}/opt/lib/ruby/${_ruby_abiver}/*/rbconfig.rb
 	vlicense COPYING
 }
 
-ruby-devel-doc_package() {
-	short_desc+=" - HTML C API documentation files"
-	pkg_install() {
-		if [ -d "${DESTDIR}/usr/share/doc" ]; then
-			vmove usr/share/doc
-		else
-			vmkdir usr/share/doc/ruby
-			echo "Currently not available." > \
-				${PKGDESTDIR}/usr/share/doc/ruby/README
-		fi
-	}
-}
-
 ruby-devel_package() {
-	depends="ruby-${version}_${revision} gmp-devel"
-	if [ "$_need_libucontext" ]; then
-		depends+=" libucontext-devel"
-	fi
+	depends="ruby-${version}_${revision}"
 	short_desc+=" - development files"
 	pkg_install() {
-		vmove usr/include
-		vmove usr/lib/ruby/${_ruby_abiver}/mkmf.rb
-		vmove usr/lib/pkgconfig
+		vmove opt/include
+		vmove opt/lib/ruby/${_ruby_abiver}/mkmf.rb
+		vmove opt/lib/pkgconfig
 	}
 }
 
@@ -109,10 +77,10 @@ ruby-ri_package() {
 	depends="ruby-${version}_${revision}"
 	short_desc="Ruby Interactive reference"
 	pkg_install() {
-		vmove usr/bin/ri
-		if [ -d "${DESTDIR}/usr/share/ri" ]; then
-			vmove usr/share/ri
+		vmove opt/bin/ri
+		if [ -d "${DESTDIR}/opt/share/ri" ]; then
+			vmove opt/share/ri
 		fi
-		vmove "usr/share/man/man1/ri*"
+		vmove "opt/share/man/man1/ri*"
 	}
 }

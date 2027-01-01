@@ -1,0 +1,13 @@
+Belka: sndio is Belka's sound interface too, so try it first, as on OpenBSD.
+
+--- a/options.c	2027-01-01 03:55:19.662518431 -0500
++++ b/options.c	2027-01-01 03:55:19.662670694 -0500
+@@ -573,7 +573,7 @@
+ 	add_int  ("Prebuffering", 64, CHECK_RANGE(1), 0, INT_MAX);
+ 	add_str  ("HTTPProxy", NULL, CHECK_NONE);
+ 
+-#ifdef OPENBSD
++#if defined(OPENBSD) || defined(__belka__)
+ 	add_list ("SoundDriver", "SNDIO:JACK:OSS",
+ 	          CHECK_DISCRETE(5), "SNDIO", "Jack", "ALSA", "OSS", "null");
+ #else

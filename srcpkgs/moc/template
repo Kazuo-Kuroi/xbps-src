@@ -1,0 +1,29 @@
+# Template file for 'moc'
+# Belka: Music On Console 2.6-alpha3 (Void removed moc), into /opt,
+# playing through sndio's library, which the base's libsndio gives to
+# audiod. MP3 (libmad), Ogg Vorbis, FLAC, network streams (libcurl) and
+# resampling (libsamplerate); no tag cache (Berkeley DB), no OSS, ALSA
+# or JACK, and no other decoders.
+pkgname=moc
+version=2.6.alpha3
+revision=1
+_distver=2.6-alpha3
+wrksrc="moc-${_distver}"
+build_style=gnu-configure
+configure_args="--disable-cache --without-oss --without-alsa --without-jack
+ --with-sndio --without-rcc --without-ffmpeg --without-speex
+ --without-musepack --without-wavpack --without-modplug --without-timidity
+ --without-sidplay2 --without-sndfile --without-aac --disable-debug
+ am_cv_func_iconv_works=yes"
+# Belka: autoconf's working-iconv test also asks for an EUC-JP
+# converter, which mlibc doesn't have; moc only converts to UTF-8.
+hostmakedepends="pkg-config"
+makedepends="sndio-devel popt-devel libltdl-devel libmad-devel
+ libid3tag-devel libvorbis-devel libflac-devel libcurl-devel
+ libsamplerate-devel"
+short_desc="Console audio player for sound files and streams"
+maintainer="Orphaned <orphan@voidlinux.org>"
+license="GPL-3.0-or-later"
+homepage="https://moc.daper.net/"
+distfiles="http://ftp.daper.net/pub/soft/moc/unstable/moc-${_distver}.tar.xz"
+checksum=a27b8888984cf8dbcd758584961529ddf48c237caa9b40b67423fbfbb88323b1

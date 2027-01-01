@@ -1,9 +1,12 @@
 # Template file for 'libmad'
+# Belka: into /opt, for moc's MP3. Its libtool is 1.5's, which the
+# Belka hook can't teach, so autoreconf gives it the libtool port's, and
+# before the configure step, where the hook runs.
 pkgname=libmad
 version=0.15.1b
 revision=10
 build_style=gnu-configure
-hostmakedepends="automake pkg-config"
+hostmakedepends="automake libtool pkg-config"
 short_desc="High-quality MPEG audio decoder"
 maintainer="Orphaned <orphan@voidlinux.org>"
 license="GPL-2.0-or-later"
@@ -11,18 +14,23 @@ homepage="http://www.underbit.com/products/mad/"
 distfiles="${SOURCEFORGE_SITE}/mad/$pkgname-$version.tar.gz"
 checksum=bbfac3ed6bfbc2823d3775ebb931087371e142bb0e9bb1bee51a76a6e0078690
 
-pre_configure() {
+post_patch() {
 	sed -e 's,AM_CONFIG_HEADER,AC_CONFIG_HEADERS,g' -i configure.ac
-	autoconf
+	# The patch puts mad.pc's rule in Makefile.in alone; configure makes it.
+	awk '/^AC_OUTPUT/ { print "AC_CONFIG_FILES([mad.pc])" } 1' \
+	    configure.ac > configure.ac.new
+	mv configure.ac.new configure.ac
+	touch NEWS AUTHORS ChangeLog
+	autoreconf -fi
 }
 
 libmad-devel_package() {
 	depends="${sourcepkg}-${version}_${revision}"
 	short_desc+=" - development files"
 	pkg_install() {
-		vmove usr/include
-		vmove "usr/lib/*.a"
-		vmove "usr/lib/*.so"
-		vmove usr/lib/pkgconfig
+		vmove opt/include
+		vmove "opt/lib/*.a"
+		vmove "opt/lib/*.so"
+		vmove opt/lib/pkgconfig
 	}
 }

@@ -83,7 +83,7 @@ _EOF
 
 	cmake_args+=" -DCMAKE_INSTALL_SBINDIR:PATH=bin"
 
-	export CMAKE_GENERATOR="${CMAKE_GENERATOR:-Ninja}"
+	export CMAKE_GENERATOR="${CMAKE_GENERATOR:-Unix Makefiles}"
 	# Remove -pipe: https://gitlab.kitware.com/cmake/cmake/issues/19590
 	CFLAGS="-DNDEBUG ${CFLAGS/ -pipe / }" CXXFLAGS="-DNDEBUG ${CXXFLAGS/ -pipe / }" \
 		cmake ${XBPS_VERBOSE--Wno-author} ${cmake_args} ${configure_args} \
@@ -101,7 +101,7 @@ _EOF
 }
 
 do_build() {
-	: ${make_cmd:=ninja}
+	: ${make_cmd:=make}
 
 	case "$make_cmd" in
 	ninja) : ${make_verbose:=-v} ;;
@@ -113,7 +113,7 @@ do_build() {
 }
 
 do_check() {
-	: ${make_cmd:=ninja}
+	: ${make_cmd:=make}
 
 	case "$make_cmd" in
 	ninja) : ${make_verbose:=-v} ;;
@@ -152,7 +152,7 @@ do_check() {
 }
 
 do_install() {
-	: ${make_cmd:=ninja}
+	: ${make_cmd:=make}
 	: ${make_install_target:=install}
 
 	case "$make_cmd" in

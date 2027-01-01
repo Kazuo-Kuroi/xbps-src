@@ -64,9 +64,27 @@ What differs from Void's:
 - sed(1) and grep(1) are BSD's: options come before the first operand,
   and "\|" is not an alternation in a basic expression (use -E).
 - git is not needed. Without it, files have the time of the template.
-- libc shows BSD and GNU extensions only when asked (_DEFAULT_SOURCE
-  and the like), where glibc shows them unasked. A build that asks for
-  them on Linux alone should ask on Belka too.
+- libc shows POSIX, X/Open and BSD interfaces unasked, as glibc does,
+  but GNU ones only with _GNU_SOURCE, and asking for one standard
+  (_POSIX_C_SOURCE and the like) hides the rest. A build that defines
+  _GNU_SOURCE on Linux alone should define it on Belka too.
+- libc's iconv has the Unicode forms and the ISO-8859 sets, but no
+  Chinese, Japanese or Korean ones. autoconf's "working iconv" test
+  asks for EUC-JP: answer it (am_cv_func_iconv_works=yes) when the
+  package doesn't need those.
+- <sys/socket.h> lists families the kernel lacks, such as AF_PACKET:
+  check for the header that goes with one (<netpacket/packet.h>),
+  not the constant alone.
+- The base's GMP, MPFR and MPC are the compiler's: static, and not
+  position-independent, so a shared library can't link them. Build
+  without them (Ruby: --without-gmp) or port a shared GMP.
+- The cmake build style uses the cmake port and make, where Void has
+  cmake-bootstrap and ninja; set make_cmd=ninja to have ninja.
+- The hook that teaches libtool about Belka runs before a template's
+  pre_configure: a template that regenerates configure (autoreconf)
+  does it in post_patch, so that the hook sees the new one.
+- Distfiles are unpacked in the C.UTF-8 locale, as bsdtar won't write
+  a file name that isn't ASCII in the C one.
 - A package with manual pages in /opt/share/man runs the base's
   makewhatis there after it is installed and removed, so apropos finds
   them (common/hooks/post-install/04-create-xbps-metadata-scripts.sh).

@@ -1,4 +1,6 @@
 # Template file for 'libyaml'
+# Belka: into /opt, for Ruby's psych; autoreconf before the configure
+# step, so the Belka libtool hook sees its configure.
 pkgname=libyaml
 version=0.2.7
 revision=1
@@ -8,10 +10,10 @@ short_desc="Fast YAML 1.1 parser and emitter library"
 maintainer="Orphaned <orphan@voidlinux.org>"
 license="MIT"
 homepage="https://pyyaml.org/wiki/LibYAML"
-distfiles="https://github.com/yaml/libyaml/archive/${version}.tar.gz"
+distfiles="https://github.com/yaml/libyaml/archive/${version}.tar.gz>libyaml-${version}.tar.gz"
 checksum=7f76964485c67dc4e1537fdfd4ad5c8772bcef501c5451b617e43f831034994e
 
-pre_configure() {
+post_patch() {
 	autoreconf -fi
 }
 
@@ -23,9 +25,9 @@ libyaml-devel_package() {
 	depends="${sourcepkg}>=${version}_${revision}"
 	short_desc+=" - development files"
 	pkg_install() {
-		vmove usr/include
-		vmove usr/lib/pkgconfig
-		vmove "usr/lib/*.a"
-		vmove "usr/lib/*.so"
+		vmove opt/include
+		vmove opt/lib/pkgconfig
+		vmove "opt/lib/*.a"
+		vmove "opt/lib/*.so"
 	}
 }

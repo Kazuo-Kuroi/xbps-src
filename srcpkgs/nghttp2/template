@@ -1,13 +1,16 @@
 # Template file for 'nghttp2'
-# Belka: the library alone, into /opt, for curl's HTTP/2: none of the
-# programs (nghttp, nghttpd, nghttpx, h2load), which need C++, libev,
-# c-ares and more, and no Python or HTTP/3.
+# Belka: into /opt. The library, for curl's HTTP/2, and in nghttp2-tools
+# the C++ programs (nghttp, nghttpd, nghttpx, h2load) on LibreSSL, libev
+# and c-ares; no HPACK tools (jansson), no Python or HTTP/3.
 pkgname=nghttp2
 version=1.70.0
-revision=1
+revision=2
 build_style=gnu-configure
-configure_args="--enable-lib-only --disable-python-bindings"
+configure_args="--enable-app --disable-hpack-tools --disable-python-bindings
+ --without-jemalloc --without-libxml2 --without-jansson --without-systemd
+ --without-neverbleed --without-mruby --without-libbpf"
 hostmakedepends="pkg-config"
+makedepends="libressl-devel libev-devel c-ares-devel zlib-devel"
 short_desc="HTTP/2 C Library"
 maintainer="Orphaned <orphan@voidlinux.org>"
 license="MIT"
@@ -17,8 +20,7 @@ distfiles="https://github.com/nghttp2/nghttp2/releases/download/v${version}/nght
 checksum=e05cb1388eaca3830aded4ccf20044b6e1ac1a61411dcca11b0437c4285c8bc2
 
 post_install() {
-	rm -rf ${DESTDIR}/opt/share/man ${DESTDIR}/opt/share/nghttp2
-	rmdir ${DESTDIR}/opt/share 2>/dev/null || :
+	rm -rf ${DESTDIR}/opt/share/nghttp2 ${DESTDIR}/opt/share/doc
 	vlicense COPYING
 }
 
@@ -30,5 +32,14 @@ nghttp2-devel_package() {
 		vmove "opt/lib/*.a"
 		vmove "opt/lib/*.so"
 		vmove opt/lib/pkgconfig
+	}
+}
+
+nghttp2-tools_package() {
+	depends="${sourcepkg}>=${version}_${revision} ca-certificates"
+	short_desc="HTTP/2 client, server, proxy and load tester"
+	pkg_install() {
+		vmove opt/bin
+		vmove opt/share/man
 	}
 }

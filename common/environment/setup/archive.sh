@@ -34,6 +34,10 @@ vextract() {
 	[ -z "$TAR_CMD" ] && TAR_CMD="$(command -v bsdtar)"
 	[ -z "$TAR_CMD" ] && TAR_CMD="$(command -v tar)"
 	[ -z "$TAR_CMD" ] && msg_error "xbps-src: no suitable tar cmd (bsdtar, tar)\n"
+	# Belka: archives name files in UTF-8, which bsdtar will not write in
+	# the C locale xbps-src runs in; it unpacks them in C.UTF-8.
+	local LC_ALL=C.UTF-8
+	export LC_ALL
 	case "$archive" in
 	*.tar.lzma)   sfx="txz";;
 	*.tar.lz)     sfx="tlz";;

@@ -1,4 +1,6 @@
 # Template file for 'libid3tag'
+# Belka: into /opt, for moc's MP3; its own id3tag.pc, not Void's. The
+# archive's checksum is Codeberg's as it makes it now.
 pkgname=libid3tag
 version=0.16.4
 revision=1
@@ -10,21 +12,18 @@ short_desc="ID3 tag library, part of MAD (MPEG Audio Decoder)"
 maintainer="Orphaned <orphan@voidlinux.org>"
 license="GPL-2.0-or-later"
 homepage="https://codeberg.org/tenacityteam/libid3tag"
-distfiles="https://codeberg.org/tenacityteam/libid3tag/archive/${version}.tar.gz"
-checksum=ceb88ada1aa867c87c1d748a8aa40e68db5b0d2df636a9dab0ab1f7741d5e009
+distfiles="https://codeberg.org/tenacityteam/libid3tag/archive/${version}.tar.gz>libid3tag-${version}.tar.gz"
+checksum=2e9058af51e5f3881c13c55a9790abb9870812cc0f5917b6f3e825c6ae9b9f39
+wrksrc=libid3tag
 make_check=no # no tests
-
-post_install() {
-	vinstall ${FILESDIR}/id3tag.pc 644 usr/lib/pkgconfig
-}
 
 libid3tag-devel_package() {
 	depends="zlib-devel ${sourcepkg}>=${version}_${revision}"
 	short_desc+=" -- development files"
 	pkg_install() {
-		vmove usr/include
-		vmove usr/lib/pkgconfig
-		vmove usr/lib/cmake
-		vmove "usr/lib/*.so"
+		vmove opt/include
+		vmove opt/lib/pkgconfig
+		vmove opt/lib/cmake
+		vmove "opt/lib/*.so"
 	}
 }

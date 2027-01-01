@@ -1,10 +1,12 @@
 # Template file for 'flac'
+# Belka: into /opt, for moc's FLAC; the library and the flac and metaflac
+# programs.
 pkgname=flac
 version=1.5.0
 revision=1
 build_style=gnu-configure
 configure_args="--disable-rpath --disable-doxygen-docs --disable-examples
- --with-ogg=${XBPS_CROSS_BASE}/usr --disable-thorough-tests"
+ --with-ogg=/opt --disable-thorough-tests"
 hostmakedepends="pkg-config"
 makedepends="libogg-devel"
 short_desc="Free Lossless Audio Codec"
@@ -22,7 +24,7 @@ post_install() {
 libflac_package() {
 	short_desc+=" - shared libraries"
 	pkg_install() {
-		vmove "usr/lib/*.so.*"
+		vmove "opt/lib/*.so.*"
 	}
 }
 
@@ -30,10 +32,10 @@ libflac-devel_package() {
 	depends="libogg-devel libflac>=${version}_${revision}"
 	short_desc+=" - development files"
 	pkg_install() {
-		vmove usr/include
-		vmove usr/lib/pkgconfig
-		vmove "usr/lib/*.so"
-		vmove usr/share/aclocal
-		vmove usr/share/doc
+		vmove opt/include
+		vmove opt/lib/pkgconfig
+		vmove "opt/lib/*.so"
+		vmove opt/share/aclocal
+		vmove opt/share/doc
 	}
 }

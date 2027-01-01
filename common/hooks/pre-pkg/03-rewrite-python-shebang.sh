@@ -39,6 +39,7 @@ hook() {
 			[ -n "$shebang" ] || msg_error "python_version missing in template: unable to convert shebang in $basefile\n"
 
 			echo "   Shebang converted to '$shebang': $basefile"
-			sed -i "1s@.*python.*@${shebang}@" -- "$file"
+			# Belka: BSD sed takes no "--".
+			sed -i "1s@.*python.*@${shebang}@" "$file"
 		done
 }

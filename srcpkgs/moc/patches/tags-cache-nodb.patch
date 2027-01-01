@@ -1,0 +1,33 @@
+Belka: bdb_strerror calls db_strerror, which only db.h declares; define it,
+and use it for errors, only with the tags cache, as the rest of the file's
+Berkeley DB code is. Without it errors go through xstrerror.
+
+--- a/tags_cache.c	2027-01-01 02:57:36.572174650 -0500
++++ b/tags_cache.c	2027-01-01 02:57:48.162164781 -0500
+@@ -37,7 +37,9 @@
+ 
+ #define DEBUG
+ 
+-#define STRERROR_FN bdb_strerror
++#ifdef HAVE_DB_H
++# define STRERROR_FN bdb_strerror
++#endif
+ 
+ #include "common.h"
+ #include "server.h"
+@@ -118,6 +120,7 @@
+ 	struct file_tags *tags;
+ };
+ 
++#ifdef HAVE_DB_H
+ /* BerkleyDB-provided error code to description function wrapper. */
+ static inline char *bdb_strerror (int errnum)
+ {
+@@ -130,6 +133,7 @@
+ 
+ 	return result;
+ }
++#endif
+ 
+ static void request_queue_init (struct request_queue *q)
+ {

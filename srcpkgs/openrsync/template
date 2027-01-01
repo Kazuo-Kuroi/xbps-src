@@ -1,0 +1,42 @@
+# Template file for 'openrsync'
+# Belka: OpenBSD's rsync, a snapshot of its portable tree, into /opt. Its
+# configure is its own (oconfigure), its Makefile BSD make's, and fts is
+# musl-fts, which its configure test is told to link. It is rsync as
+# well, as it runs its far end by that name.
+pkgname=openrsync
+version=0.5.0.20260730
+revision=1
+_commit=8235c68f11b4fad5e24849a01d04ea153c29ee28
+wrksrc="openrsync-${_commit}"
+build_style=configure
+make_cmd=bmake
+hostmakedepends="pkg-config"
+makedepends="musl-fts-devel zlib-devel"
+short_desc="BSD-licensed implementation of rsync, from OpenBSD"
+maintainer="Orphaned <orphan@voidlinux.org>"
+license="ISC"
+homepage="https://github.com/kristapsdz/openrsync"
+distfiles="https://github.com/kristapsdz/openrsync/archive/${_commit}.tar.gz>openrsync-${_commit}.tar.gz"
+checksum=256dad12f25aceb4adb712b52e5f69db66fa7d4d1450d802ab23d066f4d1c27d
+
+post_patch() {
+	# fts is musl-fts's, in /opt: its test needs -lfts.
+	vsed -i -e 's/^runtest fts[[:space:]]*FTS[[:space:]]*/runtest fts FTS "" "" "-lfts" /' \
+	    configure
+	# Its config.h asks for Linux's extensions on Linux alone; Belka has
+	# them (program_invocation_short_name) under _GNU_SOURCE too.
+	vsed -i -e 's/^#if defined(__linux__) || defined(__MINT__)/#if defined(__linux__) || defined(__belka__) || defined(__MINT__)/' \
+	    configure
+}
+
+do_configure() {
+	./configure PREFIX=/opt MANDIR=/opt/share/man \
+	    CFLAGS="${CFLAGS}" CPPFLAGS="-I/opt/include" LDFLAGS="${LDFLAGS}"
+}
+
+post_install() {
+	# It runs its other end as "rsync", a local copy's too; Belka has no
+	# other rsync.
+	ln -s openrsync ${DESTDIR}/opt/bin/rsync
+	vlicense LICENSE.md
+}

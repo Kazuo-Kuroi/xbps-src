@@ -1,4 +1,5 @@
 # Template file for 'libev'
+# Belka: into /opt, for nghttp2's programs.
 pkgname=libev
 version=4.33
 revision=1
@@ -12,7 +13,7 @@ checksum=507eb7b8d1015fbec5b935f34ebed15bf346bed04a11ab82b8eee848c4205aea
 
 post_install() {
 	# Conflicts with libevent, not necessary.
-	rm -f ${DESTDIR}/usr/include/event.h
+	rm -f ${DESTDIR}/opt/include/event.h
 	vlicense LICENSE
 }
 
@@ -20,9 +21,9 @@ libev-devel_package() {
 	depends="${sourcepkg}>=${version}_${revision}"
 	short_desc+=" - Development files"
 	pkg_install() {
-		vmove usr/include
-		vmove usr/lib/*.a
-		vmove usr/lib/*.so
-		vmove usr/share/man
+		vmove opt/include
+		vmove "opt/lib/*.a"
+		vmove "opt/lib/*.so"
+		vmove opt/share/man
 	}
 }

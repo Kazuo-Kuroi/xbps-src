@@ -1,8 +1,10 @@
+# Belka: cmake is the cmake port (there is no cmake-bootstrap), and it
+# writes Makefiles for the compiler package's GNU make (there is no ninja).
 if [ "$CHROOT_READY" ]; then
-	if [ "$pkgname" != cmake-bootstrap ]; then
-		hostmakedepends+=" cmake-bootstrap"
+	if [ "$pkgname" != cmake ]; then
+		hostmakedepends+=" cmake"
 	fi
-	if [ "${make_cmd:-ninja}" = ninja ]; then
+	if [ "${make_cmd:-make}" = ninja ]; then
 		hostmakedepends+=" ninja"
 	fi
 fi
